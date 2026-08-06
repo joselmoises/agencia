@@ -1,4 +1,4 @@
-# Agência360 — versão HTML estática
+﻿# Agência360 — versão HTML estática
 
 Recriação de **agencia360.co.mz** em HTML/CSS/JS puro, sem WordPress, sem
 frameworks e sem dependências. Segue o mesmo padrão do projecto irmão
@@ -88,61 +88,85 @@ um gerador como Eleventy ou Hugo, com os artigos em Markdown.
 - Preços reais da hospedagem (850 / 1500 / 3000 MT)
 - Contactos reais: `info@agencia360.co.mz`, +258 86 661 0649 e 83 328 2000,
   Av. Kim Ill Sung nº 520, Maputo
-- Logótipo oficial e cores da marca, extraídas das variáveis do Elementor:
-  `--navy #333787`, `--red #DB3647`, `--navy-ink #0E0F20`, `--text #64657D`,
-  `--lavender #E2E5F2`. Estão todas no topo de `style.css`.
+- Logótipo oficial e cores da marca — ver a tabela em «Fidelidade ao original». Estão todas em variáveis no topo de `style.css`.
 - Equipa: Elísio Cuna, Arsénio Macamo, Elton Matsinhe, Arlindo M. Mandlate
   e Edite N. Panguana
 - Botão flutuante de WhatsApp
+
+## Fidelidade ao original
+
+O layout, as cores, os tamanhos de letra e os espaçamentos **não são
+aproximações**: foram extraídos do CSS que o Elementor gera
+(`post-18.css`, `post-58.css`, `post-82.css` e as variáveis `--e-global-*`),
+e estão comentados no topo de `style.css`. Os ícones são os mesmos Font
+Awesome que o Elementor injecta, extraídos do HTML para `build/icones.js`.
+
+| | |
+|---|---|
+| Navy das faixas | `#182951` |
+| Vermelho | `#DB3647` |
+| Lavanda dos cartões | `#E2E5F2` |
+| Cinza do «Sobre Nós» | `#F5F5F5` |
+| Títulos | Work Sans 700 |
+| Corpo | Inter 400, 16px/1.5 |
+| Hero | foto + `#182951` a 83% + padrão de pontos, `padding: 225px 0 150px` |
+| Cartões de serviço | raio 20px, ícone em círculo à esquerda do título |
 
 ## Bugs do original que foram corrigidos
 
 **Visíveis**
 
-1. **O H1 da página inicial não se via.** «Agência Digital Mais Premiada de
-   Moçambique» existia no HTML, mas o hero era um bloco azul vazio de ~370px
-   com só o subtítulo e o botão. Aqui o título é o primeiro elemento do hero.
-2. **Os contadores estavam presos a zero** — `0%`, `0`, `0+`, `0`. Nunca
-   animavam. Agora animam ao entrar no ecrã (ver «Por confirmar» abaixo).
-3. **Rodapé com «© 2022»**, quatro anos desactualizado. O ano passou a ser
+1. **Rodapé com «© 2022»**, quatro anos desactualizado. O ano passou a ser
    escrito pelo JavaScript.
-4. **«Empresas atendida»** → «Empresas atendidas».
-5. **Logótipos dos parceiros ligavam todos a `#`.** Deixaram de ser links.
-6. **Página de portfólio vazia** — ver «Por confirmar».
+2. **«Empresas atendida»** → «Empresas atendidas».
+3. **Logótipos dos parceiros ligavam todos a `#`.** Deixaram de ser links.
+4. **Página de portfólio vazia** — ver a checklist.
+
+**Duas coisas que parecem bugs e não são**
+
+Numa primeira análise dei como partidos o H1 do hero e os contadores. Estava
+errado, e fica registado para não se repetir o engano:
+
+- **O H1 do hero** tem a classe `elementor-invisible` com `_animation:
+  fadeInUp` — é uma animação de entrada, que põe `opacity: 0` até o elemento
+  entrar no ecrã. Numa captura estática nunca dispara. Para um visitante real
+  o título aparece normalmente.
+- **Os contadores** têm os valores reais nos atributos `data-to-value`:
+  **99%, 700, 120+ e 4.9**. Só não animam numa captura, pela mesma razão.
+  São estes os números usados aqui.
 
 **Textos colados da página errada**
 
 O original tem parágrafos copiados entre páginas e nunca reescritos. Todos
 estão assinalados com o comentário `CORRIGIDO` em `data.js`:
 
-7. **Criação de Logótipos** — a secção «Porque investir num logotipo
+5. **Criação de Logótipos** — a secção «Porque investir num logotipo
    profissional?» trazia texto sobre **gestão de redes sociais**. Reescrita.
-8. **Criação de Logótipos** — o título «O que é Branding e Design Gráfico?»
+6. **Criação de Logótipos** — o título «O que é Branding e Design Gráfico?»
    aparecia sem texto por baixo. Retirado.
-9. **Websites para Restaurantes** — a FAQ tinha a pergunta «Posso adicionar
+7. **Websites para Restaurantes** — a FAQ tinha a pergunta «Posso adicionar
    e gerir **imóveis** no website?», vinda da página de imobiliárias.
-10. **Websites para Imobiliárias** — a secção de benefícios repetia o texto
-    da página de **lojas online**. Reescrita.
-11. **Websites Para ONGs** — os benefícios terminavam a falar em «aumentar
-    **reservas**» e «divulgar **promoções**», da página de restaurantes.
-12. **Sobre Nós** — a biografia do fundador era **lorem ipsum** («Commodo
+8. **Websites para Imobiliárias** — a secção de benefícios repetia o texto
+   da página de **lojas online**. Reescrita.
+9. **Websites Para ONGs** — os benefícios terminavam a falar em «aumentar
+   **reservas**» e «divulgar **promoções**», da página de restaurantes.
+10. **Sobre Nós** — a biografia do fundador era **lorem ipsum** («Commodo
     elementum, sed imperdiet nunc euismod etiam aliquet viverra.»). Retirada,
     em vez de traduzida — escreva a verdadeira.
-13. **Sobre Nós** tinha **duas** secções de equipa, «Conheça a Nossa Equipa»
+11. **Sobre Nós** tinha **duas** secções de equipa, «Conheça a Nossa Equipa»
     e «Conheça nossa equipe», misturando português europeu e brasileiro.
     Ficou uma só.
-14. **Websites para Hotéis** — «dirertamente» → «directamente».
+12. **Websites para Hotéis** — «dirertamente» → «directamente».
 
 **Desempenho**
 
-15. **Três famílias de tipos, 18 variantes cada.** O original carregava
-    Poppins, Inter *e* Work Sans com todos os pesos e itálicos. Aqui vão
-    Poppins e Inter, só nos quatro pesos usados.
-16. Zero jQuery, zero Elementor, zero plugins. Uma folha de CSS (26 KB) e
+- **Três famílias de tipos, 18 variantes cada.** O original carregava
+    Poppins, Inter *e* Work Sans com todos os pesos e itálicos. Aqui vão Work Sans e Inter, só nos pesos usados — o Poppins nem chegava a ser aplicado.
+- Zero jQuery, zero Elementor, zero plugins. Uma folha de CSS (26 KB) e
     um ficheiro JS (7 KB). As páginas passaram de ~150 KB de HTML para
     12–31 KB.
-17. Ícones em SVG inline — sem icon font a bloquear o render.
-18. Imagens com `loading="lazy"` e `width`/`height`, para não haver saltos
+- Ícones em SVG inline — sem icon font a bloquear o render.
+- Imagens com `loading="lazy"` e `width`/`height`, para não haver saltos
     no layout.
 
 ## Melhorias em relação ao original
@@ -178,27 +202,22 @@ estão assinalados com o comentário `CORRIGIDO` em `data.js`:
 
 ## Antes de publicar — checklist
 
-1. **Números das estatísticas.** Os contadores do original estavam presos a
-   zero, por isso **não há valores verdadeiros para recuperar**. Os que estão
-   lá (98%, 150+, 80+, 4.9) são **marcadores inventados**. Substitua-os no
-   array `estatisticas` em `data.js` ou apague o array — a barra desaparece
-   sozinha.
-2. **Emblemas de parceiro.** O site exibe **Google Partner, Meta Business
+1. **Emblemas de parceiro.** O site exibe **Google Partner, Meta Business
    Partner, HubSpot Certified Partner e WordPress VIP**. São certificações
    verificáveis. Se a agência não as detém, **retire-as** — o array
    `parceiros` em `data.js`. Não é uma questão de design.
-3. **Portfólio.** A página tem seis cartões marcados como «Projecto por
+2. **Portfólio.** A página tem seis cartões marcados como «Projecto por
    publicar», com um aviso encarnado visível na página. Substitua pelo
    trabalho real no array `portfolio` e **apague o aviso** em `build.js`.
-4. **Biografia do fundador.** Era lorem ipsum no original; ficou vazia.
-5. **Redes sociais.** Só há Instagram (`agencia360.mz`). Se houver Facebook
+3. **Biografia do fundador.** Era lorem ipsum no original; ficou vazia.
+4. **Redes sociais.** Só há Instagram (`agencia360.mz`). Se houver Facebook
    ou LinkedIn, acrescente em `data.js`.
-6. **Imagem Open Graph.** Está a usar o ícone da marca. Uma imagem 1200×630
+5. **Imagem Open Graph.** Está a usar o ícone da marca. Uma imagem 1200×630
    desenhada para o efeito fica melhor quando o site é partilhado.
-7. **Formulário.** É estático: abre o WhatsApp com a mensagem já escrita.
+6. **Formulário.** É estático: abre o WhatsApp com a mensagem já escrita.
    Para receber por e-mail, ligue a Formspree, Netlify Forms ou um script
    PHP próprio — ver `main.js`, função do `#form-contacto`.
-8. **Blog.** Decidir o que fazer aos 32 artigos, e não desligar o WordPress
+7. **Blog.** Decidir o que fazer aos 32 artigos, e não desligar o WordPress
    antes disso.
 
 ## Publicar

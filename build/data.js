@@ -1,4 +1,4 @@
-/* =========================================================================
+﻿/* =========================================================================
    Agência360 — todo o conteúdo do site vive neste ficheiro.
    O `build.js` pega nisto e escreve o HTML. Para mudar um texto, um preço
    ou um contacto, mexe-se aqui e volta a correr `node build/build.js`.
@@ -118,7 +118,7 @@ const servicos = [
     curto:
       "Logotipos únicos e profissionais que representam a identidade e os valores da sua marca.",
     icone: "palette",
-    cor: "i-navy",
+    cor: "i-slate",
     destaque: true,
     subtitulo: "Logótipos que a sua marca merece",
     intro: [
@@ -215,7 +215,7 @@ const servicos = [
       "Criação de lojas online e e-commerce em Moçambique. Plataformas seguras, rápidas e optimizadas, com gestão de produtos, encomendas e pagamentos.",
     curto:
       "Lojas online completas para vender produtos e expandir o seu negócio na internet.",
-    icone: "cart",
+    icone: "store",
     cor: "i-purple",
     destaque: true,
     subtitulo: "E-commerce preparado para crescer",
@@ -302,7 +302,7 @@ const servicos = [
       "Serviços de gestão de redes sociais em Moçambique. Criamos conteúdos profissionais para Facebook, Instagram, TikTok e LinkedIn, ajudando empresas a atrair clientes.",
     curto:
       "Conteúdos estratégicos e criativos para aumentar o alcance e o envolvimento da sua marca.",
-    icone: "share",
+    icone: "share-alt",
     cor: "i-cyan",
     destaque: true,
     subtitulo: "Presença digital com estratégia, não com sorte",
@@ -385,7 +385,7 @@ const servicos = [
       "Criação e configuração de e-mail profissional com o domínio da sua empresa em Moçambique. Contas seguras, acessíveis em qualquer dispositivo.",
     curto:
       "Emails profissionais com o domínio da empresa para transmitir confiança e credibilidade.",
-    icone: "mail",
+    icone: "envelope",
     cor: "i-yellow",
     destaque: true,
     subtitulo: "O endereço diz muito antes de a mensagem ser lida",
@@ -466,7 +466,7 @@ const servicos = [
       "Branding e design gráfico para empresas em Moçambique. Identidades visuais consistentes, modernas e estratégicas, alinhadas com os objectivos do negócio.",
     curto:
       "Identidade visual e materiais gráficos para criar uma marca forte e profissional.",
-    icone: "pen",
+    icone: "pencil-alt",
     cor: "i-teal",
     destaque: true,
     subtitulo: "Transformamos marcas em identidades fortes e memoráveis",
@@ -688,7 +688,7 @@ const servicos = [
       "Produção de vídeos institucionais em Moçambique para empresas. Vídeos corporativos, promocionais e audiovisuais profissionais que fortalecem a sua marca.",
     curto:
       "Vídeos institucionais, corporativos e promocionais que valorizam a imagem da sua organização.",
-    icone: "video",
+    icone: "bullhorn",
     cor: "i-slate",
     subtitulo: "A sua empresa contada em imagem e som",
     intro: [
@@ -1271,15 +1271,14 @@ const landers = [
 ];
 
 /* --- Estatísticas -------------------------------------------------------
-   ⚠️  POR CONFIRMAR — no site original estes contadores estavam presos em
-   zero («0%», «0», «0+», «0»), por isso não há valores verdadeiros que se
-   possam recuperar. Os que estão aqui são MARCADORES. Substituir pelos
-   números reais da agência ou apagar o array (a barra desaparece sozinha).  */
+   Estes são os valores REAIS do site original. Estavam nos atributos
+   `data-to-value` dos contadores do Elementor — o widget é que nunca
+   chegava a animar na captura, e por isso a página mostrava zeros.        */
 const estatisticas = [
-  { valor: "98", sufixo: "%", rotulo: "Taxa de satisfação dos clientes" },
-  { valor: "150", sufixo: "+", rotulo: "Projectos concluídos com sucesso" },
-  // CORRIGIDO: o original dizia «Empresas atendida».
-  { valor: "80", sufixo: "+", rotulo: "Empresas atendidas" },
+  { valor: "99", sufixo: "%", rotulo: "Taxa de satisfação dos clientes" },
+  { valor: "700", sufixo: "", rotulo: "Projectos concluídos com sucesso" },
+  // CORRIGIDO: o original dizia «Empresas atendida» (falta de concordância).
+  { valor: "120", sufixo: "+", rotulo: "Empresas atendidas" },
   { valor: "4.9", sufixo: "", rotulo: "Avaliação média dos nossos clientes" },
 ];
 

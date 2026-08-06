@@ -1,4 +1,4 @@
-/* =========================================================================
+﻿/* =========================================================================
    Agência360 — gerador do site estático.
    Corre com:  node build/build.js
    Lê o conteúdo de data.js e escreve o HTML na raiz do projecto.
@@ -30,35 +30,19 @@ function rel(dir) {
   return n === 0 ? "" : "../".repeat(n);
 }
 
-/* --- Ícones (SVG inline; sem icon font a bloquear o render) ------------ */
-const ICONES = {
-  code: '<path d="M8 6 2 12l6 6M16 6l6 6-6 6"/>',
-  palette:
-    '<circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2a10 10 0 0 0 0 20c.9 0 1.6-.7 1.6-1.6 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5c0-4.4-4-8-9-8Z"/>',
-  cart:
-    '<circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.6L23 7H6"/>',
-  share:
-    '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',
-  mail: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 6 10-6"/>',
-  pen: '<path d="M12 19H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h9M18.4 2.6a2 2 0 0 1 2.8 2.8L13 13.6 9 15l1.4-4Z"/>',
-  server:
-    '<rect x="2" y="3" width="20" height="7" rx="2"/><rect x="2" y="14" width="20" height="7" rx="2"/><path d="M6 6.5h.01M6 17.5h.01"/>',
-  video: '<path d="m22 8-6 4 6 4V8Z"/><rect x="2" y="6" width="12" height="12" rx="2"/>',
-  check: '<path d="M20 6 9 17l-5-5"/>',
-  alerta:
-    '<path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/>',
-  telefone:
-    '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2 4.2 2 2 0 0 1 4 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.4 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z"/>',
-  local:
-    '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
-  instagram:
-    '<rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>',
+/* --- Ícones -------------------------------------------------------------
+   São os mesmos Font Awesome que o Elementor injecta no site original,
+   extraídos do HTML e guardados em icones.js. Ficam inline no HTML, sem
+   icon font a bloquear o render.                                          */
+const ICONES = require("./icones");
+
+const ico = (nome, cls = "") => {
+  const i = ICONES[nome];
+  if (!i) throw new Error(`ícone desconhecido: ${nome}`);
+  return `<svg class="${cls}" viewBox="${i.vb}" fill="currentColor" aria-hidden="true"><path d="${i.d}"/></svg>`;
 };
 
-const ico = (nome, cls = "") =>
-  `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONES[nome]}</svg>`;
-
-const icoWhatsapp = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.2-1.7-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.7 1-.9 1.2-.2.2-.3.2-.6.1-1.7-.9-2.9-1.6-4-3.6-.3-.5.3-.5.8-1.5.1-.2 0-.4 0-.5s-.7-1.6-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.2.2 2.2 3.3 5.3 4.6 2 .8 2.7.9 3.7.8.6-.1 1.7-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.3M12 22a10 10 0 0 1-5.1-1.4L2 22l1.4-4.8A10 10 0 1 1 12 22Z"/></svg>`;
+const icoWhatsapp = ico("whatsapp");
 
 /* --- Cabeça ------------------------------------------------------------- */
 function head(p) {
@@ -72,7 +56,7 @@ function head(p) {
 <title>${esc(p.metaTitulo)}</title>
 <meta name="description" content="${esc(p.metaDesc)}">
 <link rel="canonical" href="${canonical}">
-<meta name="theme-color" content="#333787">
+<meta name="theme-color" content="#182951">
 
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="${esc(site.nome)}">
@@ -91,9 +75,11 @@ function head(p) {
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<!-- O original carregava Poppins, Inter E Work Sans, cada uma com as 18
-     variantes. Aqui vão só os quatro pesos que o site realmente usa. -->
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+<!-- As duas famílias que o original de facto usa: Work Sans nos títulos
+     (--e-global-typography-primary) e Inter no corpo. O WordPress carregava
+     ainda Poppins, e as três com as 18 variantes cada — aqui vão só os
+     pesos usados. -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Work+Sans:wght@400;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="${r}assets/css/style.css">
 ${p.jsonLd ? `<script type="application/ld+json">${JSON.stringify(p.jsonLd)}</script>` : ""}
 </head>
@@ -178,9 +164,9 @@ function footer(p) {
       <div>
         <h2>Contactos</h2>
         <ul class="footer__contacts">
-          <li>${ico("local")}<span>${esc(site.morada)}, ${esc(site.cidade)}</span></li>
-          <li>${ico("mail")}<a href="mailto:${site.email}">${esc(site.email)}</a></li>
-          <li>${ico("telefone")}<a href="tel:${site.telefoneHref}">${esc(site.telefone)}</a></li>
+          <li>${ico("map-marker-alt")}<span>${esc(site.morada)}, ${esc(site.cidade)}</span></li>
+          <li>${ico("envelope")}<a href="mailto:${site.email}">${esc(site.email)}</a></li>
+          <li>${ico("phone-alt")}<a href="tel:${site.telefoneHref}">${esc(site.telefone)}</a></li>
         </ul>
       </div>
 
@@ -243,12 +229,12 @@ function heroPagina(p, { h1, kicker, intro, crumbs }) {
     : "";
   return `
 <section class="hero hero--page">
-  <div class="shell hero__inner">
+  <div class="shell">
     ${migalhas}
-    ${kicker ? `<span class="eyebrow eyebrow--light">${esc(kicker)}</span>` : ""}
+    ${kicker ? `<span class="eyebrow">${esc(kicker)}</span>` : ""}
     <h1>${esc(h1)}</h1>
-    ${intro ? `<p class="lede">${esc(intro)}</p>` : ""}
-    <div class="hero__actions" style="justify-content:center">
+    ${intro ? `<p class="hero__sub">${esc(intro)}</p>` : ""}
+    <div class="hero__actions">
       <a class="btn btn--primary" href="${r}contacto/">Pedir Cotação</a>
       <a class="btn btn--outline-light" href="${r}servicos/">Ver Serviços</a>
     </div>
@@ -256,6 +242,8 @@ function heroPagina(p, { h1, kicker, intro, crumbs }) {
 </section>`;
 }
 
+/* Barra de números: em cada coluna o número e o rótulo ficam lado a lado,
+   como as duas colunas internas de 50% do original.                       */
 function barraEstatisticas() {
   if (!D.estatisticas.length) return "";
   return `
@@ -342,10 +330,9 @@ function blocoLanders(p, actual) {
       <h2>Explore os Nossos Modelos por Sector</h2>
       <p>Escolha um segmento e descubra exemplos de websites desenvolvidos para diferentes áreas de negócio.</p>
     </div>
-    <div class="grid grid--3 reveal">
-      ${itens
+    <div class="grid grid--3 reveal">${itens
         .map(
-          (l) => `<a class="card" href="${r}servicos/criacao-de-websites-mocambique/${l.slug}/">
+          (l) => `<a class="card card--plain" href="${r}servicos/criacao-de-websites-mocambique/${l.slug}/">
         <h3>${esc(l.nav)}</h3>
         <p>${esc(l.curto)}</p>
         <span class="card__more">Saber mais</span>
@@ -357,25 +344,33 @@ function blocoLanders(p, actual) {
 </section>`;
 }
 
-function grelhaServicos(p, { titulo, eyebrow, intro, excluir }) {
+/* Cartões de serviço: ícone em círculo à esquerda do título, descrição por
+   baixo — o icon-box do Elementor com position-inline-start.
+   `soDestaque` mostra os seis que aparecem na página inicial do original.  */
+function grelhaServicos(
+  p,
+  { titulo, eyebrow, intro, excluir, soDestaque, fundo },
+) {
   const r = rel(p.dir);
-  const itens = D.servicos.filter((s) => s.slug !== excluir);
+  let itens = D.servicos.filter((s) => s.slug !== excluir);
+  if (soDestaque) itens = itens.filter((s) => s.destaque);
   return `
-<section class="section" id="servicos">
+<section class="${fundo || "section"}" id="servicos">
   <div class="shell">
     <div class="section-head">
       <span class="eyebrow">${esc(eyebrow)}</span>
       <h2>${esc(titulo)}</h2>
       ${intro ? `<p>${esc(intro)}</p>` : ""}
     </div>
-    <div class="grid grid--3 reveal">
+    <div class="cards reveal">
       ${itens
         .map(
           (s) => `<a class="card" href="${r}servicos/${s.slug}/">
-        <span class="card__icon ${s.cor}">${ico(s.icone)}</span>
-        <h3>${esc(s.titulo)}</h3>
+        <span class="card__head">
+          <span class="card__icon ${s.cor}">${ico(s.icone)}</span>
+          <h3>${esc(s.titulo)}</h3>
+        </span>
         <p>${esc(s.curto)}</p>
-        <span class="card__more">Saber mais</span>
       </a>`,
         )
         .join("\n      ")}
@@ -416,7 +411,7 @@ function blocoBeneficios(titulo, intro, itens) {
       ${itens
         .map(
           ([t, d]) =>
-            `<div class="card card--hover"><h3>${esc(t)}</h3><p>${esc(d)}</p></div>`,
+            `<div class="card card--plain"><h3>${esc(t)}</h3><p>${esc(d)}</p></div>`,
         )
         .join("\n      ")}
     </div>
@@ -437,13 +432,14 @@ function blocoPrecos(p, precos) {
     <div class="grid grid--3 reveal">
       ${precos.planos
         .map(
-          (pl) => `<div class="card card--hover"${pl.destaque ? ' style="border-color:var(--red)"' : ""}>
+          (pl) => `<div class="plano${pl.destaque ? " plano--destaque" : ""}">
         <h3>${esc(pl.nome)}</h3>
-        <p style="font-family:var(--font-display);font-size:2rem;font-weight:700;color:var(--navy-ink);line-height:1.1;margin:.4rem 0">${esc(pl.preco)}<span style="font-size:.85rem;font-weight:500;color:var(--text)"> / ${esc(pl.periodo)}</span></p>
-        <ul class="checks" style="grid-template-columns:1fr;margin-top:1.1rem">
+        <p class="preco">${esc(pl.preco)}</p>
+        <p class="periodo">${esc(pl.periodo)}</p>
+        <ul>
           ${pl.itens.map((i) => `<li>${ico("check")}<span>${esc(i)}</span></li>`).join("\n          ")}
         </ul>
-        <a class="btn btn--ghost" style="margin-top:1.5rem" href="${r}contacto/">Contactar Agora</a>
+        <a class="btn btn--primary btn--sm" href="${r}contacto/">Contactar Agora</a>
       </div>`,
         )
         .join("\n      ")}
@@ -507,41 +503,25 @@ const paginas = [];
 
   const html = `${head(p)}${header(p)}
 
-<section class="hero hero--home">
-  <div class="shell hero__inner">
-    <div>
-      <span class="eyebrow eyebrow--light">Agência Digital em Moçambique</span>
-      <!-- No site original este H1 existia no HTML mas não se via: o hero
-           era um bloco azul vazio de ~370px. Aqui é o primeiro elemento. -->
-      <h1>Levamos a sua empresa mais longe no digital</h1>
-      <p class="lede">Como uma das principais agências de marketing digital de Moçambique, catapultamos a presença da sua empresa para a estratosfera.</p>
-      <div class="hero__actions">
-        <a class="btn btn--primary" href="contacto/">Entrar em Contacto</a>
-        <a class="btn btn--outline-light" href="servicos/">Ver Serviços</a>
-      </div>
-    </div>
-
-    <div class="hero__card">
-      <h2>O que fazemos</h2>
-      <ul>
-        ${D.servicos
-          .filter((s) => s.destaque)
-          .map(
-            (s) =>
-              `<li>${ico("check")}<span>${esc(s.titulo)}</span></li>`,
-          )
-          .join("\n        ")}
-        <li>${ico("check")}<span>Hospedagem, domínios e vídeo institucional</span></li>
-      </ul>
+<!-- Hero: foto de fundo + sobreposição #182951 a 83% + padrão de pontos no
+     canto superior direito, padding 225/150. Tudo centrado, como no
+     original. O H1 lá tem a classe elementor-invisible com animação
+     fadeInUp; aqui é a classe .reveal que faz o mesmo. -->
+<section class="hero">
+  <div class="shell">
+    <h1 class="reveal">Agência Digital Mais Premiada de Moçambique</h1>
+    <p class="hero__sub">Como uma das principais agências de marketing digital da Moçambique, catapultamos a presença da sua empresa para a estratosfera.</p>
+    <div class="hero__actions">
+      <a class="btn btn--primary" href="contacto/">Entrar em Contacto</a>
     </div>
   </div>
 </section>
 
 ${barraEstatisticas()}
 
-<section class="section">
+<section class="section--cinza">
   <div class="shell split">
-    <div class="split__media reveal">
+    <div class="reveal">
       <img src="assets/img/sobre.jpg" alt="Equipa da Agência360 a trabalhar num projecto digital" width="800" height="600" loading="lazy">
     </div>
     <div class="prose reveal">
@@ -555,43 +535,43 @@ ${barraEstatisticas()}
 </section>
 
 ${grelhaServicos(p, {
-  eyebrow: "Serviços",
+  eyebrow: "serviços",
   titulo: "Nossos Serviços",
+  soDestaque: true,
   intro:
     "Precisamos ver o Marketing Digital como uma ferramenta essencial para o crescimento de empresas de todos os tamanhos, permitindo que qualquer negócio alcance um público global com apenas um clique.",
 })}
 
-<section class="section section--lav">
+<section class="section--branco">
   <div class="shell">
-    <div class="section-head">
+    <div class="partners-box reveal">
       <h2>Nossos Parceiros e Plataformas</h2>
-    </div>
-    <div class="partners reveal">
-      ${D.parceiros
-        .map(
-          (x) =>
-            `<img src="assets/img/${x.img}" alt="${esc(x.nome)}" height="42" loading="lazy">`,
-        )
-        .join("\n      ")}
+      <div class="partners">
+        ${D.parceiros
+          .map(
+            (x) =>
+              `<img src="assets/img/${x.img}" alt="${esc(x.nome)}" height="46" loading="lazy">`,
+          )
+          .join("\n        ")}
+      </div>
     </div>
   </div>
 </section>
 
-<section class="section">
+<section class="section--lav">
   <div class="shell">
     <div class="section-head">
-      <span class="eyebrow">Blog</span>
       <h2>Artigos &amp; Dicas</h2>
     </div>
-    <div class="grid grid--3 reveal">
+    <div class="posts reveal">
       ${D.artigos
         .map(
-          (a) => `<a class="card post" href="${a.url}">
+          (a) => `<a class="post" href="${a.url}">
         <img src="assets/img/${a.img}" alt="" width="600" height="375" loading="lazy">
         <div class="post__body">
           <h3>${esc(a.titulo)}</h3>
           <time datetime="${a.data}">${esc(a.dataLegivel)}</time>
-          <span class="card__more">Ler mais</span>
+          <span class="mais">Ler Mais »</span>
         </div>
       </a>`,
         )
@@ -600,7 +580,7 @@ ${grelhaServicos(p, {
   </div>
 </section>
 
-${blocoCta(p, "Vamos Trabalhar!", "Conte-nos o que precisa e devolvemos uma proposta com prazo e valor.")}
+${blocoCta(p)}
 ${blocoFaq(D.faqInicial, "Perguntas Frequentes (FAQ)")}
 ${footer(p)}`;
 
@@ -630,7 +610,7 @@ ${barraEstatisticas()}
 
 <section class="section">
   <div class="shell split">
-    <div class="split__media reveal">
+    <div class="reveal">
       <img src="../assets/img/sobre.jpg" alt="Equipa da Agência360" width="800" height="600" loading="lazy">
     </div>
     <div class="prose reveal">
@@ -860,8 +840,8 @@ ${heroPagina(p, {
   <div class="shell">
     <!-- Este aviso é para quem publica o site, e deve sair daqui assim que
          os projectos reais entrarem. Ver o array "portfolio" em data.js. -->
-    <p class="placeholder-note">
-      ${ico("alerta")}
+    <p class="aviso">
+      ${ico("exclamation-triangle")}
       <span><strong>Marcadores por substituir.</strong> A página de portfólio do site original está vazia — não há trabalhos publicados. Estes seis cartões existem só para a grelha ter forma. Substitua-os pelos projectos reais em <code>build/data.js</code> (array <code>portfolio</code>) e volte a gerar o site.</span>
     </p>
 
@@ -914,9 +894,9 @@ ${heroPagina(p, {
 
       <div class="contact-card" style="margin-top:2rem">
         <ul>
-          <li><span class="ico">${ico("mail")}</span><a href="mailto:${site.email}">${esc(site.email)}</a></li>
-          <li><span class="ico">${ico("telefone")}</span><span><a href="tel:${site.telefoneHref}">${esc(site.telefone)}</a> ou ${esc(site.telefoneAlt)}</span></li>
-          <li><span class="ico">${ico("local")}</span><span>${esc(site.morada)}, ${esc(site.cidade)}</span></li>
+          <li><span class="ico">${ico("envelope")}</span><a href="mailto:${site.email}">${esc(site.email)}</a></li>
+          <li><span class="ico">${ico("phone-alt")}</span><span><a href="tel:${site.telefoneHref}">${esc(site.telefone)}</a> ou ${esc(site.telefoneAlt)}</span></li>
+          <li><span class="ico">${ico("map-marker-alt")}</span><span>${esc(site.morada)}, ${esc(site.cidade)}</span></li>
         </ul>
       </div>
     </div>
