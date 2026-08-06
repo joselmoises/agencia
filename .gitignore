@@ -1,0 +1,9 @@
+node_modules/
+.DS_Store
+Thumbs.db
+*.log
+
+# Material de referência descarregado do site original (HTML do WordPress,
+# extractos de texto). Serve para consulta durante a migração; não faz
+# parte do site.
+_fonte/
