@@ -1,4 +1,4 @@
-/* =========================================================================
+﻿/* =========================================================================
    Agência360 — folha única.
 
    Os valores desta folha foram extraídos do CSS que o Elementor gera no
@@ -33,6 +33,12 @@
   --shell: 1140px;          /* largura «boxed» do Elementor */
   --radius: 20px;           /* cartões de serviço */
   --radius-box: 15px;       /* caixa de parceiros e CTA */
+
+  /* Altura do cabeçalho: 5px + logótipo + 5px. O logótipo é 1024×358, por
+     isso 200px de largura dão 70px de altura — logo, 80px no total. Muda
+     a 1024px, onde o logótipo passa a 140px. Usada pelo menu móvel e pelo
+     deslocamento das âncoras. */
+  --header-h: 80px;
 }
 
 /* --- Reset -------------------------------------------------------------- */
@@ -48,7 +54,7 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 100px;
+  scroll-padding-top: calc(var(--header-h) + 16px);
   -webkit-text-size-adjust: 100%;
 }
 
@@ -211,12 +217,16 @@ h4 { font-size: var(--h4); line-height: 1.167; }
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  min-height: 76px;
+  /* O original tem padding 5px 0 e é a altura do logótipo que manda. */
+  padding-block: 5px;
 }
 
+/* max-width: 200px é o valor do original (140px a partir de 1024px).
+   O logótipo é 1024×358, portanto 200px de largura dão ~70px de altura. */
 .header__logo img {
-  height: 40px;
-  width: auto;
+  width: 200px;
+  max-width: 200px;
+  height: auto;
 }
 
 .nav {
@@ -1113,7 +1123,11 @@ a.card:hover .card__more { text-decoration: underline; }
 /* --- Responsivo ---------------------------------------------------------
    Pontos de corte do Elementor: 1024px (tablet) e 767px (telemóvel).      */
 @media (max-width: 1024px) {
-  :root { --h1: 54px; --h2: 32px; --h3: 24px; --h4: 20px; }
+  /* O original baixa o logótipo para 140px aqui: 140 × 358/1024 ≈ 49px de
+     altura, mais os 5px de padding em cima e em baixo. */
+  :root { --h1: 54px; --h2: 32px; --h3: 24px; --h4: 20px; --header-h: 59px; }
+
+  .header__logo img { width: 140px; max-width: 140px; }
 
   .hero { padding: 150px 32px 80px; }
   .hero--page { padding: 110px 20px 60px; }
@@ -1139,7 +1153,7 @@ a.card:hover .card__more { text-decoration: underline; }
 
   .nav {
     position: fixed;
-    inset: 76px 0 0 auto;
+    inset: var(--header-h) 0 0 auto;
     width: min(88vw, 340px);
     flex-direction: column;
     align-items: stretch;
