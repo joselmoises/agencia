@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900" role="img" aria-label="Composição gráfica de marcador">
+  <defs>
+    <filter id="g"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3"/><feColorMatrix type="saturate" values="0"/></filter>
+    <clipPath id="c"><rect width="1200" height="900"/></clipPath>
+  </defs>
+  <g clip-path="url(#c)">
+    <rect width="1200" height="900" fill="#0e0f20"/>
+    
+    <g stroke="#00b9c5" stroke-width="2" fill="none" opacity=".55">
+      <circle cx="880" cy="450" r="60"/>
+      <circle cx="880" cy="450" r="102"/>
+      <circle cx="880" cy="450" r="144"/>
+      <circle cx="880" cy="450" r="186"/>
+      <circle cx="880" cy="450" r="228"/>
+      <circle cx="880" cy="450" r="270"/>
+      <circle cx="880" cy="450" r="312"/>
+      <circle cx="880" cy="450" r="354"/>
+      <circle cx="880" cy="450" r="396"/>
+      <circle cx="880" cy="450" r="438"/>
+      <circle cx="880" cy="450" r="480"/>
+      <circle cx="880" cy="450" r="522"/>
+      <circle cx="880" cy="450" r="564"/>
+      <circle cx="880" cy="450" r="606"/>
+    </g>
+    <rect x="0" y="0" width="360" height="900" fill="#00b9c5" opacity=".95"/>
+    <rect x="70" y="120" width="220" height="16" rx="8" fill="#0e0f20" opacity=".8"/>
+    <rect x="70" y="158" width="150" height="16" rx="8" fill="#0e0f20" opacity=".45"/>
+    <circle cx="180" cy="740" r="56" fill="#0e0f20"/>
+    <rect width="1200" height="900" filter="url(#g)" opacity=".05"/>
+  </g>
+</svg>

@@ -3,209 +3,316 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Proposta — Agência360</title>
-<meta name="description" content="Maqueta de proposta para o site da Agência360: direcção clara e tipográfica.">
+<title>Início — Proposta Agência360</title>
+<meta name="description" content="Maqueta da proposta para o site da Agência360.">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="../assets/img/favicon-32.png" sizes="32x32">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Work+Sans:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="proposta.css">
+<script>
+/* Antes de a página pintar, para não haver um flash branco a entrar no
+   tema escuro. É a única razão para haver JavaScript em linha aqui. */
+(function(){try{var t=localStorage.getItem("a360-tema");
+if(t){document.documentElement.setAttribute("data-tema",t);}}catch(e){}})();
+</script>
 </head>
 <body>
-
+<a class="saltar" href="#conteudo">Saltar para o conteúdo</a>
 <header class="cab">
   <div class="shell cab__in">
-    <a href="../" aria-label="Agência360"><img src="../assets/img/logo.png" alt="Agência360" width="1024" height="358"></a>
-    <nav>
-      <a href="#servicos">Serviços</a>
-      <a href="#trabalho">Trabalho</a>
-      <a href="#processo">Processo</a>
-      <a href="#contacto">Contacto</a>
+    <a class="cab__logo" href="" aria-label="Agência360 — início">
+      <img src="../assets/img/logo.png" alt="Agência360" width="1024" height="358">
+    </a>
+
+    <button class="burger" type="button" data-menu-btn aria-expanded="false" aria-controls="menu" aria-label="Abrir menu"><span></span></button>
+
+    <nav id="menu" data-aberto="false" aria-label="Principal">
+      <ul>
+        <li><a href="" aria-current="page">Início</a></li>
+        <li><a href="sobre-nos/">Sobre</a></li>
+        <li class="tem-sub">
+          <a href="servicos/">Serviços</a>
+          <ul class="sub">
+            <li><a href="servicos/criacao-de-websites-mocambique/">Criação de Websites</a></li>
+            <li><a href="servicos/criacao-de-logotipos/">Criação de Logotipos</a></li>
+            <li><a href="servicos/criacao-de-lojas-online/">Criação de Lojas Online</a></li>
+            <li><a href="servicos/gestao-de-redes-sociais/">Gestão de Redes Sociais</a></li>
+            <li><a href="servicos/criacao-de-e-mail-profissional/">Criação de E-mail Profissional</a></li>
+            <li><a href="servicos/branding-e-design-grafico/">Branding e Design Gráfico</a></li>
+            <li><a href="servicos/hospedagem-de-sites/">Hospedagem de Sites</a></li>
+            <li><a href="servicos/producao-videos-institucionais-mocambique/">Produção de Vídeos Institucionais</a></li>
+          </ul>
+        </li>
+        <li><a href="portfolio/">Trabalho</a></li>
+        <li><a href="contacto/">Contacto</a></li>
+      </ul>
     </nav>
-    <a class="btn btn--cheio btn--peq" href="#contacto">Pedir cotação</a>
+
+    <button class="tema" type="button" data-tema-btn aria-pressed="false" aria-label="Mudar para tema escuro" title="Claro / escuro">
+      <svg class="tema__sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.4M12 19.6V22M2 12h2.4M19.6 12H22M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M19.1 4.9l-1.7 1.7M6.6 17.4l-1.7 1.7"/></svg>
+      <svg class="tema__lua" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 13.2A9 9 0 1 1 10.8 3a7 7 0 0 0 10.2 10.2Z"/></svg>
+    </button>
+
+    <a class="btn btn--cheio btn--peq cab__cta" href="contacto/">Pedir cotação</a>
   </div>
 </header>
 
-<main>
+<main id="conteudo">
 
-<!-- ===== Hero: só tipografia. Sem foto, sem gradiente, sem caixa. ===== -->
 <section class="hero">
   <div class="shell">
     <span class="tag">Agência digital · Maputo</span>
     <h1>Websites que <span class="risco">trazem clientes</span>.</h1>
     <p class="hero__sub">Fazemos sites, lojas online, marcas e campanhas para empresas em Moçambique. Sem promessas vagas — trabalho que se mede em contactos, pedidos e vendas.</p>
     <div class="hero__acs">
-      <a class="btn btn--cheio" href="#contacto">Pedir cotação
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
-      </a>
-      <a class="btn btn--vazio" href="#trabalho">Ver trabalho</a>
+      <a class="btn btn--cheio" href="contacto/">Pedir cotação <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+      <a class="btn btn--vazio" href="portfolio/">Ver trabalho</a>
     </div>
-
-    <!-- Números como linha de filetes, não como faixa de cor -->
-    <ul class="numeros">
-      <li><b data-n="99" data-s="%">0%</b><span>Taxa de satisfação dos clientes</span></li>
-      <li><b data-n="700" data-s="">0</b><span>Projectos concluídos com sucesso</span></li>
-      <li><b data-n="120" data-s="+">0+</b><span>Empresas atendidas</span></li>
-      <li><b data-n="4.9" data-s="">0</b><span>Avaliação média dos clientes</span></li>
-    </ul>
   </div>
 </section>
 
-<!-- ===== Faixa rolante: diz tudo o que se faz, sem ocupar uma secção ===== -->
-<div class="faixa" aria-hidden="true">
-  <ul>
-    <li>Criação de websites</li><li>Lojas online</li><li>Criação de logótipos</li>
-    <li>Branding</li><li>Gestão de redes sociais</li><li>E-mail corporativo</li>
-    <li>Hospedagem</li><li>Vídeo institucional</li>
-    <li>Criação de websites</li><li>Lojas online</li><li>Criação de logótipos</li>
-    <li>Branding</li><li>Gestão de redes sociais</li><li>E-mail corporativo</li>
-    <li>Hospedagem</li><li>Vídeo institucional</li>
+<div class="shell">
+  <ul class="numeros">
+    <li><b data-n="99" data-s="%">0%</b><span>Taxa de satisfação dos clientes</span></li>
+    <li><b data-n="700" data-s="">0</b><span>Projectos concluídos com sucesso</span></li>
+    <li><b data-n="120" data-s="+">0+</b><span>Empresas atendidas</span></li>
+    <li><b data-n="4.9" data-s="">0</b><span>Avaliação média dos nossos clientes</span></li>
   </ul>
 </div>
 
-<!-- ===== Serviços: lista editorial, não grelha de cartões ===== -->
+<div class="faixa" aria-hidden="true">
+  <ul>
+    <li>Criação de Websites</li><li>Criação de Logotipos</li><li>Criação de Lojas Online</li><li>Gestão de Redes Sociais</li><li>E-mail Corporativo</li><li>Branding e Design Gráfico</li><li>Hospedagem de Sites</li><li>Produção de Vídeos</li><li>Criação de Websites</li><li>Criação de Logotipos</li><li>Criação de Lojas Online</li><li>Gestão de Redes Sociais</li><li>E-mail Corporativo</li><li>Branding e Design Gráfico</li><li>Hospedagem de Sites</li><li>Produção de Vídeos</li>
+  </ul>
+</div>
+
 <section class="sec" id="servicos">
   <div class="shell">
-    <div class="sec__cab rev">
-      <div>
-        <span class="tag">O que fazemos</span>
-        <h2>Oito frentes, um objectivo: mais clientes.</h2>
-      </div>
-      <p>Trabalhamos com empresas de todas as dimensões. Cada projecto começa por perceber o negócio — o resto vem daí.</p>
-    </div>
-
-    <ul class="servicos rev">
-      <li class="servico">
-        <span class="servico__n">01</span>
-        <h3>Criação de Websites</h3>
-        <p>Websites modernos, responsivos e optimizados para fortalecer a presença digital da sua empresa.</p>
-        <span class="servico__seta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
-      </li>
-      <li class="servico">
-        <span class="servico__n">02</span>
-        <h3>Criação de Logótipos</h3>
-        <p>Logótipos únicos e profissionais que representam a identidade e os valores da sua marca.</p>
-        <span class="servico__seta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
-      </li>
-      <li class="servico">
-        <span class="servico__n">03</span>
-        <h3>Lojas Online</h3>
-        <p>Plataformas completas para vender produtos, com pagamentos, stock e gestão de encomendas.</p>
-        <span class="servico__seta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
-      </li>
-      <li class="servico">
-        <span class="servico__n">04</span>
-        <h3>Gestão de Redes Sociais</h3>
-        <p>Conteúdos estratégicos e criativos para aumentar o alcance e o envolvimento da sua marca.</p>
-        <span class="servico__seta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
-      </li>
-      <li class="servico">
-        <span class="servico__n">05</span>
-        <h3>Branding e Design Gráfico</h3>
-        <p>Identidade visual e materiais gráficos para criar uma marca forte e reconhecível.</p>
-        <span class="servico__seta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
-      </li>
-      <li class="servico">
-        <span class="servico__n">06</span>
-        <h3>E-mail Corporativo</h3>
-        <p>Endereços com o domínio da empresa, configurados e seguros, em qualquer dispositivo.</p>
-        <span class="servico__seta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
-      </li>
-      <li class="servico">
-        <span class="servico__n">07</span>
-        <h3>Hospedagem de Sites</h3>
-        <p>Alojamento rápido e seguro, com SSL grátis e suporte técnico. Desde 850 MT por mês.</p>
-        <span class="servico__seta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
-      </li>
-      <li class="servico">
-        <span class="servico__n">08</span>
-        <h3>Vídeo Institucional</h3>
-        <p>Vídeos corporativos, promocionais e cobertura de eventos em todo o país.</p>
-        <span class="servico__seta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
-      </li>
-    </ul>
+    
+<div class="sec__cab rev">
+  <div>
+    <span class="tag">O que fazemos</span>
+    <h2>Oito frentes, um objectivo: mais clientes.</h2>
+  </div>
+  <p>Trabalhamos com empresas de todas as dimensões. Cada projecto começa por perceber o negócio — o resto vem daí.</p>
+</div>
+    
+<ul class="servicos rev">
+  <li class="servico">
+    <a href="servicos/criacao-de-websites-mocambique/">
+      <span class="servico__n">01</span>
+      <h3>Criação de Websites</h3>
+      <p>Websites modernos, responsivos e otimizados para fortalecer a presença digital da sua empresa.</p>
+      <span class="servico__seta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+    </a>
+  </li>
+  <li class="servico">
+    <a href="servicos/criacao-de-logotipos/">
+      <span class="servico__n">02</span>
+      <h3>Criação de Logotipos</h3>
+      <p>Logotipos únicos e profissionais que representam a identidade e os valores da sua marca.</p>
+      <span class="servico__seta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+    </a>
+  </li>
+  <li class="servico">
+    <a href="servicos/criacao-de-lojas-online/">
+      <span class="servico__n">03</span>
+      <h3>Criação de Lojas Online</h3>
+      <p>Lojas online completas para vender produtos e expandir o seu negócio na internet.</p>
+      <span class="servico__seta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+    </a>
+  </li>
+  <li class="servico">
+    <a href="servicos/gestao-de-redes-sociais/">
+      <span class="servico__n">04</span>
+      <h3>Gestão de Redes Sociais</h3>
+      <p>Conteúdos estratégicos e criativos para aumentar o alcance e o envolvimento da sua marca.</p>
+      <span class="servico__seta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+    </a>
+  </li>
+  <li class="servico">
+    <a href="servicos/criacao-de-e-mail-profissional/">
+      <span class="servico__n">05</span>
+      <h3>E-mail Corporativo</h3>
+      <p>Emails profissionais com o domínio da empresa para transmitir confiança e credibilidade.</p>
+      <span class="servico__seta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+    </a>
+  </li>
+  <li class="servico">
+    <a href="servicos/branding-e-design-grafico/">
+      <span class="servico__n">06</span>
+      <h3>Branding e Design Gráfico</h3>
+      <p>Identidade visual e materiais gráficos para criar uma marca forte e profissional.</p>
+      <span class="servico__seta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+    </a>
+  </li>
+  <li class="servico">
+    <a href="servicos/hospedagem-de-sites/">
+      <span class="servico__n">07</span>
+      <h3>Hospedagem de Sites</h3>
+      <p>Alojamento rápido e seguro, com SSL grátis, contas de e-mail ilimitadas e suporte técnico.</p>
+      <span class="servico__seta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+    </a>
+  </li>
+  <li class="servico">
+    <a href="servicos/producao-videos-institucionais-mocambique/">
+      <span class="servico__n">08</span>
+      <h3>Produção de Vídeos</h3>
+      <p>Vídeos institucionais, corporativos e promocionais que valorizam a imagem da sua organização.</p>
+      <span class="servico__seta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+    </a>
+  </li>
+</ul>
   </div>
 </section>
 
-<!-- ===== Trabalho: é aqui que a cor entra ===== -->
-<section class="sec sec--tinta" id="trabalho">
+<section class="sec sec--tinta">
   <div class="shell">
-    <div class="sec__cab rev">
-      <div>
-        <span class="tag">Trabalho</span>
-        <h2>O que fizemos para outras empresas.</h2>
-      </div>
-      <p>Num site branco, é o trabalho que traz a cor. Estes cartões estão à espera das imagens reais dos projectos.</p>
-    </div>
-
+    
+<div class="sec__cab rev">
+  <div>
+    <span class="tag">Trabalho</span>
+    <h2>O que fizemos para outras empresas.</h2>
+  </div>
+  <p>Num site branco é o trabalho que traz a cor. Estas peças são marcadores — entram aqui as imagens dos projectos reais.</p>
+</div>
     <div class="trabalhos rev">
-      <a class="trab" href="#">
-        <div class="trab__img">Imagem do projecto</div>
-        <div class="trab__meta"><h3>Projecto por publicar</h3><span>Website</span></div>
+      <a class="trab" href="portfolio/">
+        <div class="trab__img"><img src="img/trabalho-1.svg" alt="" loading="lazy"></div>
+        <div class="trab__meta"><h3>Projecto por publicar</h3><span>Criação de Websites</span></div>
       </a>
-      <a class="trab" href="#">
-        <div class="trab__img">Imagem do projecto</div>
-        <div class="trab__meta"><h3>Projecto por publicar</h3><span>Loja online</span></div>
+      <a class="trab" href="portfolio/">
+        <div class="trab__img"><img src="img/trabalho-2.svg" alt="" loading="lazy"></div>
+        <div class="trab__meta"><h3>Projecto por publicar</h3><span>Loja Online</span></div>
       </a>
-      <a class="trab" href="#">
-        <div class="trab__img">Imagem do projecto</div>
+      <a class="trab" href="portfolio/">
+        <div class="trab__img"><img src="img/trabalho-3.svg" alt="" loading="lazy"></div>
         <div class="trab__meta"><h3>Projecto por publicar</h3><span>Branding</span></div>
       </a>
-      <a class="trab" href="#">
-        <div class="trab__img">Imagem do projecto</div>
-        <div class="trab__meta"><h3>Projecto por publicar</h3><span>Redes sociais</span></div>
+      <a class="trab" href="portfolio/">
+        <div class="trab__img"><img src="img/trabalho-4.svg" alt="" loading="lazy"></div>
+        <div class="trab__meta"><h3>Projecto por publicar</h3><span>Redes Sociais</span></div>
       </a>
     </div>
   </div>
 </section>
 
-<!-- ===== Processo ===== -->
-<section class="sec" id="processo">
+<section class="sec">
   <div class="shell">
-    <div class="sec__cab rev">
-      <div>
-        <span class="tag">Como trabalhamos</span>
-        <h2>Quatro passos, sem surpresas.</h2>
-      </div>
-      <p>O processo completo tem seis fases. Estas são as que o cliente sente.</p>
-    </div>
-
+    
+<div class="sec__cab rev">
+  <div>
+    <span class="tag">Como trabalhamos</span>
+    <h2>Seis passos, sem surpresas.</h2>
+  </div>
+  <p>O processo é sempre o mesmo, do primeiro contacto ao suporte depois da entrega.</p>
+</div>
     <div class="passos rev">
       <div class="passo">
         <b>01</b>
-        <h3>Escutar</h3>
-        <p>Percebemos o negócio, os objectivos e o público antes de desenhar seja o que for.</p>
+        <h3>Consulta e Alinhamento</h3>
+        <p>Começamos por entender o seu negócio, objectivos, público-alvo e desafios. Isto permite-nos definir a direcção correcta do projecto.</p>
       </div>
       <div class="passo">
         <b>02</b>
-        <h3>Planear</h3>
-        <p>Estrutura do site, experiência do utilizador e a base de SEO, definidas por escrito.</p>
+        <h3>Planeamento e Estratégia</h3>
+        <p>Desenvolvemos uma estratégia personalizada, incluindo estrutura do site, experiência do utilizador e base de SEO.</p>
       </div>
       <div class="passo">
         <b>03</b>
-        <h3>Construir</h3>
-        <p>Design e desenvolvimento, com revisão colaborativa antes de qualquer lançamento.</p>
+        <h3>Design e Desenvolvimento</h3>
+        <p>Criamos websites modernos, responsivos e focados em conversão, adaptados a todos os dispositivos.</p>
       </div>
       <div class="passo">
         <b>04</b>
-        <h3>Acompanhar</h3>
-        <p>Testes, lançamento e suporte contínuo — não desaparecemos depois de entregar.</p>
+        <h3>Revisão e Alterações</h3>
+        <p>Após o desenvolvimento, a nossa equipa partilha o website com o cliente para uma fase de revisão colaborativa.</p>
+      </div>
+      <div class="passo">
+        <b>05</b>
+        <h3>Testes e Lançamento</h3>
+        <p>Antes do lançamento, testamos desempenho, velocidade, compatibilidade móvel e experiência do utilizador.</p>
+      </div>
+      <div class="passo">
+        <b>06</b>
+        <h3>Suporte Contínuo</h3>
+        <p>Oferecemos suporte técnico, manutenção e orientação para garantir que o seu website se mantenha seguro.</p>
       </div>
     </div>
   </div>
 </section>
 
-<!-- ===== Chamada final ===== -->
-<section class="final" id="contacto">
+<section class="final">
   <div class="shell rev">
-    <span class="tag" style="color:rgba(255,255,255,.5)">Vamos trabalhar</span>
+    <span class="tag tag--claro">Vamos trabalhar</span>
     <h2>Diga-nos o que precisa. Respondemos com prazo e valor.</h2>
     <p>Sem compromisso e sem discurso de vendas. Conte-nos o objectivo do projecto e devolvemos uma proposta concreta.</p>
-    <a class="btn" href="https://api.whatsapp.com/send?phone=258866610649" target="_blank" rel="noopener">Falar connosco
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
-    </a>
+    <a class="btn" href="contacto/">Pedir cotação <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+  </div>
+</section>
+
+<section class="sec sec--tinta">
+  <div class="shell">
+    
+<div class="sec__cab rev">
+  <div>
+    <span class="tag">Perguntas frequentes</span>
+    <h2>O que nos costumam perguntar.</h2>
+  </div>
+  
+</div>
+    <div class="faq rev">
+      <div class="faq__i" data-aberto="false">
+        <button class="faq__q" type="button" aria-expanded="false" aria-controls="r0">Por que uma empresa precisa de um website profissional?<span></span></button>
+        <div class="faq__a" id="r0"><div><p>Um website profissional aumenta a credibilidade da empresa, melhora a comunicação com clientes, facilita a divulgação dos serviços e ajuda a conquistar novos clientes através da internet.</p></div></div>
+      </div>
+      <div class="faq__i" data-aberto="false">
+        <button class="faq__q" type="button" aria-expanded="false" aria-controls="r1">Quanto custa criar um website em Moçambique?<span></span></button>
+        <div class="faq__a" id="r1"><div><p>O custo depende do tipo de projecto, número de páginas, funcionalidades, design e necessidades específicas da empresa.</p></div></div>
+      </div>
+      <div class="faq__i" data-aberto="false">
+        <button class="faq__q" type="button" aria-expanded="false" aria-controls="r2">Quanto tempo demora para desenvolver um website?<span></span></button>
+        <div class="faq__a" id="r2"><div><p>O prazo depende da complexidade. Websites institucionais podem ser concluídos em poucas semanas, enquanto plataformas maiores podem exigir mais tempo.</p></div></div>
+      </div>
+      <div class="faq__i" data-aberto="false">
+        <button class="faq__q" type="button" aria-expanded="false" aria-controls="r3">O que é SEO e por que é importante?<span></span></button>
+        <div class="faq__a" id="r3"><div><p>SEO (Search Engine Optimization) é o conjunto de estratégias utilizadas para melhorar o posicionamento de um website nos motores de pesquisa como o Google, aumentando a visibilidade e atraindo visitantes qualificados.</p></div></div>
+      </div>
+      <div class="faq__i" data-aberto="false">
+        <button class="faq__q" type="button" aria-expanded="false" aria-controls="r4">Quanto tempo demora para aparecer no Google?<span></span></button>
+        <div class="faq__a" id="r4"><div><p>Os resultados de SEO dependem da concorrência, autoridade do domínio, qualidade do conteúdo e optimizações realizadas. Normalmente, o crescimento acontece de forma gradual ao longo dos meses.</p></div></div>
+      </div>
+      <div class="faq__i" data-aberto="false">
+        <button class="faq__q" type="button" aria-expanded="false" aria-controls="r5">O que inclui um serviço de marketing digital?<span></span></button>
+        <div class="faq__a" id="r5"><div><p>O marketing digital inclui estratégias como criação de conteúdos, gestão de redes sociais, publicidade online, SEO, email marketing e campanhas para alcançar potenciais clientes.</p></div></div>
+      </div>
+      <div class="faq__i" data-aberto="false">
+        <button class="faq__q" type="button" aria-expanded="false" aria-controls="r6">Por que uma empresa deve investir em marketing digital?<span></span></button>
+        <div class="faq__a" id="r6"><div><p>Permite alcançar mais pessoas, fortalecer a marca, gerar oportunidades de negócio e criar relacionamento com clientes através dos canais online.</p></div></div>
+      </div>
+      <div class="faq__i" data-aberto="false">
+        <button class="faq__q" type="button" aria-expanded="false" aria-controls="r7">O que é uma loja online?<span></span></button>
+        <div class="faq__a" id="r7"><div><p>É uma plataforma digital que permite vender produtos ou serviços pela internet, com funcionalidades como catálogo, carrinho de compras, pagamentos e gestão de pedidos.</p></div></div>
+      </div>
+      <div class="faq__i" data-aberto="false">
+        <button class="faq__q" type="button" aria-expanded="false" aria-controls="r8">Quais são as vantagens de ter uma loja online?<span></span></button>
+        <div class="faq__a" id="r8"><div><p>Permite vender 24 horas por dia, alcançar clientes em diferentes regiões, reduzir limitações geográficas e criar novas oportunidades de crescimento.</p></div></div>
+      </div>
+      <div class="faq__i" data-aberto="false">
+        <button class="faq__q" type="button" aria-expanded="false" aria-controls="r9">O que é hospedagem de websites?<span></span></button>
+        <div class="faq__a" id="r9"><div><p>É o serviço que permite armazenar um website em servidores conectados à internet para que possa estar disponível online.</p></div></div>
+      </div>
+      <div class="faq__i" data-aberto="false">
+        <button class="faq__q" type="button" aria-expanded="false" aria-controls="r10">Por que uma empresa precisa de email profissional?<span></span></button>
+        <div class="faq__a" id="r10"><div><p>Um email profissional com o domínio da empresa transmite mais confiança, fortalece a marca e melhora a comunicação com clientes e parceiros.</p></div></div>
+      </div>
+      <div class="faq__i" data-aberto="false">
+        <button class="faq__q" type="button" aria-expanded="false" aria-controls="r11">Como escolher uma empresa de criação de websites?<span></span></button>
+        <div class="faq__a" id="r11"><div><p>É importante avaliar experiência, portfólio, qualidade dos projectos, conhecimento de SEO, suporte oferecido e capacidade de criar soluções adaptadas ao negócio.</p></div></div>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -216,69 +323,55 @@
     <div class="rod__grid">
       <div>
         <img src="../assets/img/logo.png" alt="Agência360" width="1024" height="358">
-        <p>Criação de websites, lojas online, marketing digital e branding para empresas em Moçambique.</p>
+        <p>Somos especializados na criação de websites, desenvolvimento web, lojas online, marketing digital, gestão de redes sociais, branding e criação de logotipos para empresas em Moçambique.</p>
       </div>
       <div>
         <h4>Contactos</h4>
         <ul>
           <li><a href="mailto:info@agencia360.co.mz">info@agencia360.co.mz</a></li>
           <li><a href="tel:+258866610649">+258 86 661 0649</a></li>
-          <li>Av. Kim Ill Sung, nº 520, Maputo</li>
+          <li>Av. Kim Ill Sung, No: 520, Maputo</li>
         </ul>
       </div>
       <div>
-        <h4>Navegar</h4>
+        <h4>Serviços</h4>
         <ul>
-          <li><a href="#servicos">Serviços</a></li>
-          <li><a href="#trabalho">Trabalho</a></li>
-          <li><a href="#processo">Processo</a></li>
-          <li><a href="#contacto">Contacto</a></li>
+          <li><a href="servicos/criacao-de-websites-mocambique/">Criação de Websites</a></li>
+          <li><a href="servicos/criacao-de-logotipos/">Criação de Logotipos</a></li>
+          <li><a href="servicos/criacao-de-lojas-online/">Criação de Lojas Online</a></li>
+          <li><a href="servicos/gestao-de-redes-sociais/">Gestão de Redes Sociais</a></li>
+          <li><a href="servicos/criacao-de-e-mail-profissional/">Criação de E-mail Profissional</a></li>
+          <li><a href="servicos/branding-e-design-grafico/">Branding e Design Gráfico</a></li>
+          <li><a href="servicos/hospedagem-de-sites/">Hospedagem de Sites</a></li>
+          <li><a href="servicos/producao-videos-institucionais-mocambique/">Produção de Vídeos Institucionais</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Por sector</h4>
+        <ul>
+          <li><a href="servicos/criacao-de-websites-mocambique/websites-para-advogados/">Websites Para Advogados</a></li>
+          <li><a href="servicos/criacao-de-websites-mocambique/websites-para-clinicas/">Websites Para Clínicas</a></li>
+          <li><a href="servicos/criacao-de-websites-mocambique/websites-para-restaurantes/">Websites para Restaurantes</a></li>
+          <li><a href="servicos/criacao-de-websites-mocambique/websites-para-hoteis/">Websites para Hotéis</a></li>
+          <li><a href="servicos/criacao-de-websites-mocambique/websites-para-imobiliarias/">Websites para Imobiliárias</a></li>
+          <li><a href="servicos/criacao-de-websites-mocambique/website-para-ongs/">Websites Para ONGs</a></li>
+          <li><a href="servicos/criacao-de-websites-mocambique/websites-para-construcao-civil/">Websites Para Construção Civil</a></li>
         </ul>
       </div>
     </div>
-    <div class="rod__fim">© <span id="ano">2026</span> Agência360. Parte do Grupo INterdata.</div>
+    <div class="rod__fim">
+      <span>© <span data-ano>2026</span> Agência360. Parte do Grupo INterdata.</span>
+      <span><a href="politicas-de-privacidade/">Privacidade</a> · <a href="termos-e-condicoes/">Termos</a></span>
+    </div>
   </div>
 </footer>
 
-<!-- Aviso: isto é uma maqueta, não o site. Sai quando a direcção for aprovada. -->
 <aside class="maqueta">
   <b>Maqueta de proposta</b>
-  Direcção «clara e tipográfica». Só a página inicial. O site actual continua em <a href="../" style="color:#fff;text-decoration:underline">/</a>.
+  Direcção «clara e tipográfica», com alternador de tema. As imagens são
+  marcadores. O site actual continua em <a href="../">/</a>.
 </aside>
 
-<script>
-(function () {
-  var reduzido = matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  document.getElementById("ano").textContent = new Date().getFullYear();
-
-  /* Contadores — os números reais do site, tirados do data-to-value do
-     Elementor: 99%, 700, 120+ e 4.9. */
-  function contar(el) {
-    var alvo = parseFloat(el.dataset.n), suf = el.dataset.s || "";
-    var casas = (el.dataset.n.split(".")[1] || "").length;
-    if (reduzido) { el.textContent = alvo.toFixed(casas) + suf; return; }
-    var t0 = null;
-    requestAnimationFrame(function passo(t) {
-      if (t0 === null) t0 = t;
-      var p = Math.min((t - t0) / 1500, 1);
-      var e = p === 1 ? 1 : 1 - Math.pow(2, -10 * p);
-      el.textContent = (alvo * e).toFixed(casas) + suf;
-      if (p < 1) requestAnimationFrame(passo);
-    });
-  }
-
-  var obs = new IntersectionObserver(function (es) {
-    es.forEach(function (e) {
-      if (!e.isIntersecting) return;
-      if (e.target.dataset.n) contar(e.target);
-      else e.target.classList.add("on");
-      obs.unobserve(e.target);
-    });
-  }, { threshold: .2 });
-
-  document.querySelectorAll("[data-n], .rev").forEach(function (el) { obs.observe(el); });
-})();
-</script>
+<script src="proposta.js" defer></script>
 </body>
 </html>

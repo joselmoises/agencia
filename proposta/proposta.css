@@ -1,4 +1,4 @@
-/* =========================================================================
+﻿/* =========================================================================
    Agência360 — proposta «clara e tipográfica»
    MAQUETA. Folha independente, para não tocar no site actual.
 
@@ -10,7 +10,11 @@
    aparece em acentos — um traço, uma palavra, um botão, um número.
    ========================================================================= */
 
-:root {
+/* Tema claro (o predefinido). Tudo o que muda entre claro e escuro está
+   nestas variáveis — o alternador não faz mais do que trocar um atributo
+   no <html>, e nenhuma regra abaixo precisa de saber qual o tema activo. */
+:root,
+:root[data-tema="claro"] {
   --tinta: #0e0f20;         /* preto azulado da marca */
   --tinta-70: #4a4b5c;
   --tinta-40: #8a8b99;
@@ -18,7 +22,13 @@
   --papel: #ffffff;
   --papel-2: #f7f8fc;
   --vermelho: #db3647;
-  --navy: #182951;
+  --bloco: #0e0f20;         /* chamada final e rodapé: invertidos */
+  --bloco-txt: rgba(255, 255, 255, .7);
+  --bloco-tit: #ffffff;
+  --bloco-linha: rgba(255, 255, 255, .12);
+  --trama-a: #eceef7;
+  --trama-b: #f4f5fb;
+  --sombra: 0 10px 30px rgba(219, 54, 71, .35);
 
   --t: "Work Sans", ui-sans-serif, system-ui, sans-serif;
   --c: "Inter", ui-sans-serif, system-ui, sans-serif;
@@ -27,6 +37,45 @@
   --pad: clamp(20px, 5vw, 56px);
   --ease: cubic-bezier(.16, 1, .3, 1);
 }
+
+/* Tema escuro. O vermelho sobe de luminosidade porque #db3647 sobre um
+   fundo quase preto não chega ao contraste mínimo para texto pequeno. */
+:root[data-tema="escuro"] {
+  --tinta: #ffffff;
+  --tinta-70: rgba(255, 255, 255, .68);
+  --tinta-40: rgba(255, 255, 255, .42);
+  --linha: rgba(255, 255, 255, .13);
+  --papel: #0b0c16;
+  --papel-2: #12131f;
+  --vermelho: #ff5468;
+  --bloco: #12131f;
+  --bloco-txt: rgba(255, 255, 255, .66);
+  --bloco-tit: #ffffff;
+  --bloco-linha: rgba(255, 255, 255, .12);
+  --trama-a: #1a1c2b;
+  --trama-b: #15161f;
+  --sombra: 0 10px 30px rgba(0, 0, 0, .5);
+}
+
+/* Sem escolha guardada, segue a preferência do sistema. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema]) {
+    --tinta: #ffffff;
+    --tinta-70: rgba(255, 255, 255, .68);
+    --tinta-40: rgba(255, 255, 255, .42);
+    --linha: rgba(255, 255, 255, .13);
+    --papel: #0b0c16;
+    --papel-2: #12131f;
+    --vermelho: #ff5468;
+    --bloco: #12131f;
+    --trama-a: #1a1c2b;
+    --trama-b: #15161f;
+    --sombra: 0 10px 30px rgba(0, 0, 0, .5);
+  }
+}
+
+html { color-scheme: light; }
+html[data-tema="escuro"] { color-scheme: dark; }
 
 *, *::before, *::after { box-sizing: border-box; }
 * { margin: 0; }
@@ -90,7 +139,7 @@ h1, h2, h3 {
   position: sticky;
   top: 0;
   z-index: 50;
-  background: rgba(255, 255, 255, .88);
+  background: color-mix(in srgb, var(--papel) 88%, transparent);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--linha);
 }
@@ -103,6 +152,15 @@ h1, h2, h3 {
 }
 
 .cab img { width: 168px; }
+
+/* O logótipo é azul #0A44B6 sobre transparente. Num fundo quase preto o
+   «agência» deixa de se ler — invertido fica branco, e o disco do 360
+   mantém a forma. Não há segundo ficheiro a manter. */
+:root[data-tema="escuro"] .cab img { filter: brightness(0) invert(1); }
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema]) .cab img { filter: brightness(0) invert(1); }
+}
 
 .cab nav {
   display: flex;
@@ -157,11 +215,11 @@ h1, h2, h3 {
 .btn--cheio {
   background: var(--vermelho);
   border-color: var(--vermelho);
-  color: #fff;
+  color: var(--bloco-tit);
 }
 
 .btn--cheio:hover { background: var(--tinta); border-color: var(--tinta); }
-.btn--vazio:hover { background: var(--tinta); color: #fff; }
+.btn--vazio:hover { background: var(--tinta); color: var(--papel); }
 
 .btn--peq { padding: 11px 22px; font-size: 14px; }
 
@@ -356,7 +414,7 @@ h1, h2, h3 {
 .servico:hover .servico__seta {
   background: var(--vermelho);
   border-color: var(--vermelho);
-  color: #fff;
+  color: var(--bloco-tit);
 }
 
 /* --- Trabalho: é aqui que entra a cor ---------------------------------- */
@@ -376,7 +434,7 @@ h1, h2, h3 {
   overflow: hidden;
   border-radius: 4px;
   background:
-    repeating-linear-gradient(135deg, #eceef7 0 14px, #f4f5fb 14px 28px);
+    repeating-linear-gradient(135deg, var(--trama-a) 0 14px, var(--trama-b) 14px 28px);
   color: var(--tinta-40);
   font-family: var(--t);
   font-size: 12px;
@@ -435,14 +493,11 @@ h1, h2, h3 {
 .passo p { font-size: 15px; }
 
 /* --- Chamada final ------------------------------------------------------ */
-.final {
-  background: var(--tinta);
-  color: rgba(255, 255, 255, .7);
+.final {`r`n  background: var(--bloco);`r`n  color: var(--bloco-txt);
   padding-block: clamp(64px, 10vw, 120px);
 }
 
-.final h2 {
-  color: #fff;
+.final h2 {`r`n  color: var(--bloco-tit);
   font-size: clamp(2.2rem, 6vw, 4.6rem);
   max-width: 16ch;
 }
@@ -452,18 +507,16 @@ h1, h2, h3 {
 .final .btn {
   margin-top: 40px;
   border-color: rgba(255, 255, 255, .4);
-  color: #fff;
+  color: var(--bloco-tit);
 }
 
-.final .btn:hover { background: #fff; color: var(--tinta); border-color: #fff; }
+.final .btn:hover { background: var(--bloco-tit); color: var(--bloco); border-color: var(--bloco-tit); }
 
 /* --- Rodapé ------------------------------------------------------------- */
-.rod {
-  background: var(--tinta);
-  color: rgba(255, 255, 255, .55);
+.rod {`r`n  background: var(--bloco);`r`n  color: var(--bloco-txt);
   padding-block: 56px 28px;
   font-size: 15px;
-  border-top: 1px solid rgba(255, 255, 255, .12);
+  border-top: 1px solid var(--bloco-linha);
 }
 
 .rod__grid {
@@ -478,16 +531,16 @@ h1, h2, h3 {
   font-size: 13px;
   letter-spacing: .16em;
   text-transform: uppercase;
-  color: #fff;
+  color: var(--bloco-tit);
   margin-bottom: 16px;
 }
 .rod ul { display: grid; gap: 10px; }
-.rod a:hover { color: #fff; }
+.rod a:hover { color: var(--bloco-tit); }
 
 .rod__fim {
   margin-top: 44px;
   padding-top: 22px;
-  border-top: 1px solid rgba(255, 255, 255, .12);
+  border-top: 1px solid var(--bloco-linha);
   font-size: 13px;
 }
 
@@ -500,11 +553,11 @@ h1, h2, h3 {
   max-width: 320px;
   padding: 14px 18px;
   background: var(--vermelho);
-  color: #fff;
+  color: var(--bloco-tit);
   border-radius: 8px;
   font-size: 13px;
   line-height: 1.45;
-  box-shadow: 0 10px 30px rgba(219, 54, 71, .35);
+  box-shadow: var(--sombra);
 }
 
 .maqueta b { display: block; font-family: var(--t); margin-bottom: 4px; }
@@ -517,6 +570,329 @@ h1, h2, h3 {
 }
 
 .rev.on { opacity: 1; transform: none; }
+
+/* =========================================================================
+   Blocos das páginas internas
+   ========================================================================= */
+
+.saltar { position: absolute; left: -9999px; }
+.saltar:focus {
+  left: 16px; top: 16px; z-index: 99;
+  background: var(--papel); color: var(--tinta);
+  padding: 12px 20px; border-radius: 8px; border: 1px solid var(--linha);
+}
+
+/* --- Alternador de tema ------------------------------------------------- */
+.tema {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--linha);
+  border-radius: 50%;
+  background: none;
+  color: var(--tinta);
+  cursor: pointer;
+  transition: border-color .3s var(--ease), color .3s var(--ease);
+}
+
+.tema:hover { border-color: var(--vermelho); color: var(--vermelho); }
+.tema svg { width: 17px; height: 17px; }
+
+/* Um ícone de cada vez: sol no tema escuro (para onde se vai), lua no claro */
+.tema__sol { display: none; }
+:root[data-tema="escuro"] .tema__sol { display: block; }
+:root[data-tema="escuro"] .tema__lua { display: none; }
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema]) .tema__sol { display: block; }
+  :root:not([data-tema]) .tema__lua { display: none; }
+}
+
+/* --- Menu --------------------------------------------------------------- */
+.cab nav ul { display: flex; gap: 28px; align-items: center; }
+.cab nav > ul > li { position: relative; }
+
+.tem-sub > a::after {
+  content: "";
+  display: inline-block;
+  width: 5px; height: 5px;
+  margin-left: 7px;
+  border-right: 1.6px solid currentColor;
+  border-bottom: 1.6px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+}
+
+.sub {
+  position: absolute;
+  top: calc(100% + 12px);
+  left: -14px;
+  min-width: 268px;
+  padding: 10px 0;
+  background: var(--papel);
+  border: 1px solid var(--linha);
+  border-radius: 10px;
+  box-shadow: 0 20px 50px rgba(14, 15, 32, .13);
+  opacity: 0; visibility: hidden;
+  transform: translateY(-6px);
+  transition: opacity .22s, transform .22s, visibility .22s;
+  flex-direction: column;
+  gap: 0 !important;
+}
+
+.tem-sub:hover .sub,
+.tem-sub:focus-within .sub { opacity: 1; visibility: visible; transform: none; }
+
+.sub a { display: block; padding: 10px 20px; font-size: 14px; font-weight: 500; }
+.sub a::after { display: none; }
+.sub a:hover { background: var(--papel-2); color: var(--vermelho); }
+
+.burger {
+  display: none;
+  width: 42px; height: 42px;
+  margin-left: auto;
+  border: 1px solid var(--linha);
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  align-items: center; justify-content: center;
+}
+
+.burger span, .burger span::before, .burger span::after {
+  display: block; width: 17px; height: 1.6px; background: var(--tinta);
+  transition: transform .28s var(--ease), background .2s;
+}
+.burger span { position: relative; }
+.burger span::before, .burger span::after { content: ""; position: absolute; left: 0; }
+.burger span::before { top: -5px; }
+.burger span::after { top: 5px; }
+.burger[aria-expanded="true"] span { background: transparent; }
+.burger[aria-expanded="true"] span::before { transform: translateY(5px) rotate(45deg); }
+.burger[aria-expanded="true"] span::after { transform: translateY(-5px) rotate(-45deg); }
+
+/* --- Hero interno ------------------------------------------------------- */
+.hero--interno { padding-block: clamp(48px, 7vw, 86px) clamp(32px, 4vw, 52px); }
+.hero--interno h1 { font-size: clamp(2.2rem, 5.4vw, 4.2rem); max-width: 20ch; }
+
+.crumbs {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  margin-bottom: 20px;
+  font-size: 13px; color: var(--tinta-40);
+}
+.crumbs a:hover { color: var(--vermelho); }
+.crumbs li:not(:last-child)::after { content: "/"; margin-left: 8px; opacity: .5; }
+
+/* A lista de serviços é toda ligação: o <a> ocupa a linha inteira */
+.servico > a {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) minmax(0, 1.05fr) 44px;
+  align-items: center;
+  gap: 24px;
+  color: inherit;
+}
+
+/* --- Imagens de trabalho ------------------------------------------------ */
+/* O contentor é uma grelha com `place-items: center`, para centrar o texto
+   de marcador. Um item centrado não estica, e por isso o `height: 100%` da
+   imagem não resolvia — daí o `place-self: stretch`. */
+.trab__img img {
+  grid-area: 1 / 1;
+  place-self: stretch;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.trabalhos--todos { grid-template-columns: repeat(3, 1fr); }
+.trabalhos--todos .trab:nth-child(n) .trab__img { aspect-ratio: 4 / 3; }
+
+/* Em três colunas o título e a categoria não cabem lado a lado — empilham,
+   com a categoria por baixo em maiúsculas pequenas. */
+.trabalhos--todos .trab__meta {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.aviso {
+  max-width: 62ch;
+  margin: 0 0 40px;
+  padding: 16px 20px;
+  border-left: 3px solid var(--vermelho);
+  background: var(--papel-2);
+  font-size: 15px;
+}
+.aviso code {
+  font-family: ui-monospace, monospace;
+  font-size: .9em;
+  color: var(--tinta);
+}
+
+/* --- Texto corrido ------------------------------------------------------ */
+.texto { max-width: 68ch; }
+.texto > * + * { margin-top: 20px; }
+.texto--legal { max-width: 72ch; }
+
+.h2-simples {
+  font-size: clamp(1.7rem, 3.4vw, 2.6rem);
+  margin-bottom: 26px;
+}
+
+.h3-simples {
+  font-family: var(--t);
+  font-weight: 700;
+  color: var(--tinta);
+  font-size: 1.2rem;
+  margin-top: 34px !important;
+}
+
+.duas {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: clamp(32px, 5vw, 64px);
+}
+.duas p + p { margin-top: 16px; }
+
+/* --- Listas de marcas --------------------------------------------------- */
+.marcas {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: var(--linha);
+  border: 1px solid var(--linha);
+}
+.marcas li {
+  padding: 20px 22px;
+  background: var(--papel);
+  font-size: 15px;
+  color: var(--tinta);
+}
+
+/* --- Benefícios --------------------------------------------------------- */
+.beneficios {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1px;
+  background: var(--linha);
+  border: 1px solid var(--linha);
+}
+.ben { padding: 30px 28px 34px; background: var(--papel); }
+.ben h3 { font-size: 1.15rem; margin-bottom: 10px; }
+.ben p { font-size: 15px; }
+
+/* --- Planos ------------------------------------------------------------- */
+.planos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.plano {
+  padding: 32px 28px 34px;
+  border: 1px solid var(--linha);
+  border-radius: 10px;
+}
+.plano--d { border-color: var(--vermelho); }
+.plano h3 { font-size: 1.2rem; }
+.plano__p {
+  font-family: var(--t);
+  font-size: 2.4rem;
+  font-weight: 700;
+  color: var(--tinta);
+  letter-spacing: -.04em;
+  margin: 10px 0 20px;
+}
+.plano__p small { font-size: .95rem; font-weight: 500; color: var(--tinta-40); letter-spacing: 0; }
+.plano ul { display: grid; gap: 10px; margin-bottom: 26px; font-size: 15px; }
+.plano li { padding-left: 20px; position: relative; }
+.plano li::before {
+  content: ""; position: absolute; left: 0; top: 10px;
+  width: 6px; height: 6px; border-radius: 50%; background: var(--vermelho);
+}
+
+/* --- Equipa ------------------------------------------------------------- */
+.equipa { display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px; }
+.pessoa {
+  padding: 28px 20px 30px;
+  border: 1px solid var(--linha);
+  border-radius: 10px;
+  text-align: center;
+  background: var(--papel);
+}
+.pessoa__i {
+  display: grid; place-items: center;
+  width: 62px; height: 62px;
+  margin: 0 auto 16px;
+  border-radius: 50%;
+  background: var(--vermelho);
+  color: #fff;
+  font-family: var(--t); font-size: 20px; font-weight: 700;
+}
+.pessoa h3 { font-size: 1rem; }
+.pessoa > span { display: block; margin-top: 4px; font-size: 13px; color: var(--tinta-40); }
+.pessoa a {
+  display: inline-flex; align-items: center; gap: 6px;
+  margin-top: 12px; font-size: 13px; color: var(--vermelho);
+}
+.pessoa a svg { width: 11px; height: 11px; }
+
+/* --- FAQ ---------------------------------------------------------------- */
+.faq { max-width: 78ch; border-top: 1px solid var(--linha); }
+.faq__i { border-bottom: 1px solid var(--linha); }
+
+.faq__q {
+  display: flex; align-items: center; justify-content: space-between; gap: 24px;
+  width: 100%; padding: 22px 0;
+  background: none; border: 0; text-align: left; cursor: pointer;
+  font-family: var(--t); font-size: 1.02rem; font-weight: 600; color: var(--tinta);
+}
+.faq__q:hover { color: var(--vermelho); }
+
+.faq__q span {
+  position: relative; flex: none; width: 16px; height: 16px;
+}
+.faq__q span::before, .faq__q span::after {
+  content: ""; position: absolute; inset: 50% 0 auto 0;
+  height: 1.6px; background: currentColor;
+  transition: transform .3s var(--ease);
+}
+.faq__q span::after { transform: rotate(90deg); }
+.faq__q[aria-expanded="true"] span::after { transform: rotate(0); }
+
+.faq__a { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .32s var(--ease); }
+.faq__i[data-aberto="true"] .faq__a { grid-template-rows: 1fr; }
+.faq__a > div { overflow: hidden; }
+.faq__a p { padding-bottom: 24px; max-width: 66ch; font-size: 15px; }
+
+/* --- Contacto ----------------------------------------------------------- */
+.contacto { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 5vw, 72px); align-items: start; }
+
+.contactos { display: grid; gap: 18px; margin-bottom: 24px; }
+.contactos li { display: flex; align-items: center; gap: 14px; font-size: 15px; color: var(--tinta); }
+.contactos a:hover { color: var(--vermelho); }
+.contactos__i {
+  display: grid; place-items: center; flex: none;
+  width: 38px; height: 38px; border-radius: 50%;
+  border: 1px solid var(--linha); color: var(--vermelho);
+}
+.contactos__i svg { width: 15px; height: 15px; }
+
+.nota { font-size: 14px; color: var(--tinta-40); }
+
+.campo { display: block; margin-bottom: 18px; }
+.campo > span {
+  display: block; margin-bottom: 7px;
+  font-family: var(--t); font-size: 13px; font-weight: 600; color: var(--tinta);
+}
+.campo input, .campo select, .campo textarea {
+  width: 100%; padding: 14px 16px;
+  background: var(--papel-2);
+  border: 1px solid var(--linha);
+  border-radius: 8px;
+  color: var(--tinta);
+}
+.campo input:focus, .campo select:focus, .campo textarea:focus {
+  outline: none; border-color: var(--vermelho);
+}
+.campo textarea { resize: vertical; }
+
+/* --- Aviso de maqueta: sempre vermelho, nos dois temas ------------------ */
+.maqueta a { color: #fff; text-decoration: underline; }
 
 /* --- Responsivo --------------------------------------------------------- */
 @media (max-width: 1000px) {
@@ -543,4 +919,43 @@ h1, h2, h3 {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
   .risco::after { transform: scaleX(1); }
   .rev { opacity: 1; transform: none; }
+}
+
+/* --- Responsivo dos blocos novos --------------------------------------- */
+@media (max-width: 1000px) {
+  .cab__cta { display: none; }
+  .burger { display: inline-flex; }
+
+  .cab nav {
+    position: fixed;
+    inset: 70px 0 0 auto;
+    width: min(88vw, 340px);
+    padding: 20px;
+    overflow-y: auto;
+    background: var(--papel);
+    border-left: 1px solid var(--linha);
+    transform: translateX(100%);
+    visibility: hidden;
+    transition: transform .3s var(--ease), visibility .3s;
+    display: block;
+  }
+  .cab nav[data-aberto="true"] { transform: none; visibility: visible; }
+  .cab nav ul { flex-direction: column; align-items: stretch; gap: 0; }
+  .cab nav a { display: block; padding: 14px 4px; border-bottom: 1px solid var(--linha); }
+  .sub {
+    position: static; opacity: 1; visibility: visible; transform: none;
+    border: 0; box-shadow: none; padding: 0 0 0 14px; min-width: 0;
+  }
+
+  .trabalhos--todos { grid-template-columns: repeat(2, 1fr); }
+  .duas, .contacto, .beneficios { grid-template-columns: 1fr; }
+  .marcas, .planos { grid-template-columns: repeat(2, 1fr); }
+  .equipa { grid-template-columns: repeat(3, 1fr); }
+  .servico > a { grid-template-columns: 48px minmax(0, 1fr) 42px; }
+  .servico > a p { display: none; }
+}
+
+@media (max-width: 680px) {
+  .trabalhos--todos { grid-template-columns: 1fr; }
+  .marcas, .planos, .equipa { grid-template-columns: 1fr; }
 }

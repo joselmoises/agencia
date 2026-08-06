@@ -6,6 +6,31 @@ frameworks e sem dependências. Segue o mesmo padrão do projecto irmão
 
 **22 páginas**, todas em português.
 
+## Maqueta de proposta (branch `proposta-clara`)
+
+Em `/proposta/` vive uma **segunda versão completa do site**, com uma
+direcção visual diferente — clara e tipográfica, com alternador claro/escuro.
+Serve-se ao lado da actual, no mesmo servidor:
+
+```
+http://127.0.0.1:8123/            site actual, fiel ao WordPress
+http://127.0.0.1:8123/proposta/   maqueta da proposta
+```
+
+```bash
+node build/imagens-proposta.js   # gera a arte de marcador em SVG
+node build/proposta.js           # gera as 22 páginas da maqueta
+node build/check-proposta.js     # valida ligações, meta e noindex
+```
+
+Usa **o mesmo `build/data.js`** do site actual: o conteúdo é único, só muda
+a apresentação. Corrigir um texto corrige-o nas duas versões.
+
+Todas as páginas da maqueta levam `noindex, nofollow` — o `check-proposta.js`
+falha se alguma perder essa etiqueta. As imagens em `proposta/img/` são
+composições geométricas nas cores da marca, **não são trabalhos reais**;
+existem só para se ver a grelha povoada e saem quando entrarem as verdadeiras.
+
 ## Correr localmente
 
 As páginas são pastas com `index.html` dentro, para dar URLs limpos. Isso

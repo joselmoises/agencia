@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 500" width="1600" height="500" role="img" aria-label="Composição gráfica de marcador">
+  <defs>
+    <filter id="g"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3"/><feColorMatrix type="saturate" values="0"/></filter>
+    <clipPath id="c"><rect width="1600" height="500"/></clipPath>
+  </defs>
+  <g clip-path="url(#c)">
+    <rect width="1600" height="500" fill="#f7f8fc"/>
+    
+  <circle cx="270" cy="250" r="200" fill="#db3647" opacity=".9"/>
+  <circle cx="560" cy="250" r="200" fill="#182951" opacity=".85"/>
+  <circle cx="850" cy="250" r="200" fill="#00b9c5" opacity=".8"/>
+  <circle cx="1140" cy="250" r="200" fill="#e4b500" opacity=".85"/>
+  <circle cx="1430" cy="250" r="200" fill="#9d6fff" opacity=".8"/>
+    <rect width="1600" height="500" filter="url(#g)" opacity=".05"/>
+  </g>
+</svg>
