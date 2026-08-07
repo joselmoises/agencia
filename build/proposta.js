@@ -1,4 +1,4 @@
-/* =========================================================================
+﻿/* =========================================================================
    Gerador da MAQUETA de proposta — escreve as 22 páginas em /proposta/.
 
    Usa exactamente o mesmo build/data.js do site actual: o conteúdo é único,
@@ -222,22 +222,35 @@ function numeros() {
 </div>`;
 }
 
+/* Cada serviço leva, por baixo, a ligação para o artigo do blog que responde
+   à dúvida daquele serviço. É o que o webdesigns.ng faz («Read: ...») e é a
+   única forma de os 32 artigos existentes trazerem algum contacto: hoje nada
+   no site aponta para eles a partir do sítio onde a decisão é tomada.
+
+   A ligação fica FORA do <a> do serviço — dois destinos diferentes não podem
+   viver dentro da mesma ligação. */
 function listaServicos(p, excluir) {
   const r = rel(p.dir);
   return `
 <ul class="servicos rev">
   ${D.servicos
     .filter((s) => s.slug !== excluir)
-    .map(
-      (s, i) => `<li class="servico">
+    .map((s, i) => {
+      const art = D.artigosPorServico[s.slug];
+      return `<li class="servico">
     <a href="${r}servicos/${s.slug}/">
       <span class="servico__n">${String(i + 1).padStart(2, "0")}</span>
       <h3>${esc(s.titulo)}</h3>
       <p>${esc(s.curto)}</p>
       <span class="servico__seta">${seta}</span>
     </a>
-  </li>`,
-    )
+    ${
+      art
+        ? `<p class="servico__art">Ler: <a href="${art.url}">${esc(art.titulo)}</a></p>`
+        : ""
+    }
+  </li>`;
+    })
     .join("\n  ")}
 </ul>`;
 }
@@ -395,11 +408,15 @@ const paginas = [];
     dir: "",
     html: `${head(p)}${cab(p)}
 
+<!-- O original abre com «Agência Digital Mais Premiada de Moçambique» — um
+     superlativo sem prova, e uma afirmação de facto que teria de se
+     sustentar. Aqui a promessa é concreta e diz a quem se dirige, à maneira
+     do webdesigns.ng: o que o site faz, e porquê estes e não outros. -->
 <section class="hero">
   <div class="shell">
     <span class="tag">Agência digital · Maputo</span>
     <h1>Websites que <span class="risco">trazem clientes</span>.</h1>
-    <p class="hero__sub">Fazemos sites, lojas online, marcas e campanhas para empresas em Moçambique. Sem promessas vagas — trabalho que se mede em contactos, pedidos e vendas.</p>
+    <p class="hero__sub">Sites que aparecem no Google e transformam visitas em pedidos — com M-Pesa e e-Mola integrados. Para empresas moçambicanas, por quem conhece o mercado.</p>
     <div class="hero__acs">
       <a class="btn btn--cheio" href="contacto/">Pedir cotação ${seta}</a>
       <a class="btn btn--vazio" href="portfolio/">Ver trabalho</a>
@@ -408,9 +425,19 @@ const paginas = [];
 </section>
 ${numeros()}
 
+<!-- Serviços e métodos de pagamento na mesma faixa. Os pagamentos locais são
+     o que quem quer vender online pergunta primeiro, e no site original
+     estavam enterrados numa resposta de FAQ. -->
 <div class="faixa" aria-hidden="true">
   <ul>
-    ${[...D.servicos, ...D.servicos].map((s) => `<li>${esc(s.titulo)}</li>`).join("")}
+    ${[1, 2]
+      .map(() =>
+        [
+          ...D.servicos.map((s) => `<li>${esc(s.titulo)}</li>`),
+          ...D.pagamentos.map((p) => `<li class="faixa__pag">${esc(p)}</li>`),
+        ].join(""),
+      )
+      .join("")}
   </ul>
 </div>
 
@@ -428,7 +455,7 @@ ${blocoTrabalho(p, {
   quantos: 4,
 })}
 ${blocoPassos()}
-${blocoFinal(p, "Diga-nos o que precisa. Respondemos com prazo e valor.", "Sem compromisso e sem discurso de vendas. Conte-nos o objectivo do projecto e devolvemos uma proposta concreta.")}
+${blocoFinal(p, "Diga-nos o que precisa. Respondemos com prazo e valor.", "Orçamento sob consulta e sem compromisso. Conte-nos o objectivo, o prazo e o que tem em mente, e devolvemos uma proposta com âmbito e valor.")}
 ${blocoFaq(D.faqInicial, "O que nos costumam perguntar.")}
 ${rod(p)}`,
   });
@@ -558,7 +585,7 @@ ${blocoPrecos(p, s.precos)}
 ${blocoBeneficios(s.beneficiosTitulo || "", s.beneficios)}
 ${s.mostrarProcesso ? blocoPassos() : ""}
 ${blocoFaq(s.faq)}
-${blocoFinal(p, "Interessa-lhe este serviço?", "Peça uma cotação sem compromisso. Respondemos com prazo e valor.")}
+${blocoFinal(p, "Interessa-lhe este serviço?", "Orçamento sob consulta e sem compromisso — respondemos com âmbito, prazo e valor.")}
 ${rod(p)}`,
   });
 });
@@ -602,7 +629,7 @@ ${l.beneficios ? blocoBeneficios("Porquê connosco", l.beneficios) : ""}
 ${blocoLista(l.listaTitulo, l.lista)}
 ${blocoPassos()}
 ${blocoFaq(l.faq)}
-${blocoFinal(p, "Quer um site assim para o seu negócio?", "Peça uma cotação. Respondemos com prazo e valor.")}
+${blocoFinal(p, "Quer um site assim para o seu negócio?", "Orçamento sob consulta e sem compromisso — respondemos com âmbito, prazo e valor.")}
 ${rod(p)}`,
   });
 });
@@ -635,7 +662,7 @@ ${heroPagina(p, {
     </div>
   </div>
 </section>
-${blocoFinal(p, "O seu projecto pode ser o próximo.", "Conte-nos o que precisa e devolvemos uma proposta com prazo e valor.")}
+${blocoFinal(p, "O seu projecto pode ser o próximo.", "Orçamento sob consulta. Conte-nos o que precisa e devolvemos uma proposta com âmbito, prazo e valor.")}
 ${rod(p)}`,
   });
 }

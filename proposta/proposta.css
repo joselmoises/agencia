@@ -691,6 +691,41 @@ h1, h2, h3 {
   color: inherit;
 }
 
+/* Ligação para o artigo do blog, por baixo de cada serviço. Discreta: não
+   pode competir com a ligação do próprio serviço, que é o destino principal. */
+.servico__art {
+  grid-column: 2 / -1;
+  margin: -14px 0 0;
+  padding-left: 0;
+  font-size: 14px;
+  color: var(--tinta-40);
+}
+
+.servico > a + .servico__art { margin-top: -18px; }
+
+.servico__art a {
+  color: var(--tinta-70);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--linha);
+  transition: color .25s var(--ease), text-decoration-color .25s var(--ease);
+}
+
+.servico__art a:hover {
+  color: var(--vermelho);
+  text-decoration-color: var(--vermelho);
+}
+
+/* O <li> deixa de ser uma linha só: passa a ter a ligação por baixo. */
+.servico { display: block; padding-bottom: 30px; }
+.servico > a { padding-block: 30px 0; }
+.servico__art { padding-left: 96px; padding-top: 14px; margin: 0; }
+
+/* Os métodos de pagamento destacam-se dos serviços na faixa rolante.
+   Tem de ser `.faixa li.faixa__pag` e não só `.faixa__pag`: a regra
+   `.faixa li` tem mais especificidade e ganhava a cor de volta. */
+.faixa li.faixa__pag { color: var(--vermelho); }
+
 /* --- Imagens de trabalho ------------------------------------------------ */
 /* O contentor é uma grelha com `place-items: center`, para centrar o texto
    de marcador. Um item centrado não estica, e por isso o `height: 100%` da

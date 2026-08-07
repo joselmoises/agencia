@@ -769,6 +769,51 @@ const servicos = [
   },
 ];
 
+/* --- Métodos de pagamento locais ----------------------------------------
+   O site original só menciona isto enterrado numa resposta de FAQ da página
+   de lojas online. Em Moçambique é um argumento de venda a sério — e é a
+   primeira coisa que quem quer vender online pergunta. Fica à vista.       */
+const pagamentos = ["M-Pesa", "e-Mola", "mKesh", "Cartão", "Transferência bancária"];
+
+/* --- Artigos do blog ligados a cada serviço ------------------------------
+   O blog tem 32 artigos que hoje não trazem um único contacto, porque nada
+   no site aponta para eles a partir de onde a decisão é tomada. Cada serviço
+   passa a ligar ao artigo que responde à dúvida daquele serviço.
+
+   Os URLs apontam para o WordPress, que continua no ar. Se o blog for
+   migrado, é aqui que se troca — num sítio só.                             */
+const artigosPorServico = {
+  "criacao-de-websites-mocambique": {
+    titulo: "Quanto custa criar um website em Moçambique?",
+    url: "https://agencia360.co.mz/websites/quanto-custa-criar-um-website-em-mocambique/",
+  },
+  "criacao-de-logotipos": {
+    titulo: "A importância do logótipo para o sucesso da marca",
+    url: "https://agencia360.co.mz/branding/importancia-do-logotipo-para-o-sucesso-da-marca/",
+  },
+  "criacao-de-lojas-online": {
+    titulo: "Como um website pode aumentar as vendas da sua empresa",
+    url: "https://agencia360.co.mz/websites/como-um-website-pode-aumentar-as-vendas-da-sua-empresa/",
+  },
+  "gestao-de-redes-sociais": {
+    titulo: "Gestão de redes sociais para empresas",
+    url: "https://agencia360.co.mz/redes-sociais/gestao-de-redes-sociais-para-empresas/",
+  },
+  "criacao-de-e-mail-profissional": {
+    titulo: "Porquê registar um domínio .co.mz",
+    url: "https://agencia360.co.mz/dominio/porque-registar-dominio-co-mz/",
+  },
+  "branding-e-design-grafico": {
+    titulo: "Como criar uma marca forte",
+    url: "https://agencia360.co.mz/google-ads/como-criar-uma-marca-forte/",
+  },
+  "hospedagem-de-sites": {
+    titulo: "Como funciona o alojamento de websites",
+    url: "https://agencia360.co.mz/hospedagem-web/como-funciona-o-alojamento-de-websites/",
+  },
+  // Produção de vídeo ainda não tem artigo no blog.
+};
+
 /* --- Passos partilhados pelas páginas de website ---------------------- */
 const processo = [
   [
@@ -1497,6 +1542,8 @@ const legais = [
 
 module.exports = {
   site,
+  pagamentos,
+  artigosPorServico,
   servicos,
   landers,
   processo,
