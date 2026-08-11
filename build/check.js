@@ -14,11 +14,8 @@ let ligacoes = 0;
 function listarHtml(dir) {
   const out = [];
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
-    // `proposta` é a maqueta: tem regras próprias (noindex, sem canonical)
-    // e o seu próprio verificador, o check-proposta.js.
     if (
       e.name === "build" ||
-      e.name === "proposta" ||
       e.name === "node_modules" ||
       e.name.startsWith(".")
     )

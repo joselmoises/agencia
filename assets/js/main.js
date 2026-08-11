@@ -1,77 +1,73 @@
 /* =========================================================================
    Agência360 — JavaScript único, sem bibliotecas.
    Tudo é opcional: se este ficheiro não carregar, o site continua legível
-   e navegável. Os acordeões abrem, os contadores mostram o valor final e
-   o formulário continua a submeter.
+   e navegável. Os acordeões abrem (são <details> nativos), os contadores
+   mostram o valor final e o formulário continua a submeter.
    ========================================================================= */
 (function () {
   "use strict";
 
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var todos = function (sel, fn) {
+    Array.prototype.forEach.call(document.querySelectorAll(sel), fn);
+  };
 
-  /* --- Menu móvel ------------------------------------------------------ */
+  /* --- Gaveta de navegação em ecrã estreito ---------------------------- */
   var burger = document.querySelector(".burger");
-  var nav = document.getElementById("nav");
+  var drawer = document.getElementById("drawer");
+  var overlay = document.querySelector(".overlay");
+  var fechar = document.querySelector(".drawer__close");
 
-  if (burger && nav) {
-    burger.addEventListener("click", function () {
-      var open = burger.getAttribute("aria-expanded") === "true";
-      burger.setAttribute("aria-expanded", String(!open));
-      nav.setAttribute("data-open", String(!open));
-      document.body.style.overflow = !open ? "hidden" : "";
-    });
+  function menu(abrir) {
+    if (!drawer) return;
+    drawer.classList.toggle("is-open", abrir);
+    if (overlay) overlay.classList.toggle("is-open", abrir);
+    if (burger) burger.setAttribute("aria-expanded", String(abrir));
+    document.body.style.overflow = abrir ? "hidden" : "";
+    if (abrir) {
+      var primeiro = drawer.querySelector("a, button");
+      if (primeiro) primeiro.focus();
+    } else if (burger) {
+      burger.focus();
+    }
+  }
 
-    // Fechar ao navegar para uma âncora da mesma página
-    nav.addEventListener("click", function (e) {
-      if (e.target.closest("a") && window.innerWidth <= 880) {
-        var href = e.target.closest("a").getAttribute("href") || "";
-        if (href.charAt(0) === "#") {
-          burger.setAttribute("aria-expanded", "false");
-          nav.setAttribute("data-open", "false");
-          document.body.style.overflow = "";
-        }
-      }
-    });
+  if (burger) burger.addEventListener("click", function () { menu(true); });
+  if (overlay) overlay.addEventListener("click", function () { menu(false); });
+  if (fechar) fechar.addEventListener("click", function () { menu(false); });
 
-    document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && nav.getAttribute("data-open") === "true") {
-        burger.setAttribute("aria-expanded", "false");
-        nav.setAttribute("data-open", "false");
-        document.body.style.overflow = "";
-        burger.focus();
-      }
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && drawer && drawer.classList.contains("is-open")) {
+      menu(false);
+    }
+  });
+
+  // Um toque num link da gaveta fecha-a — no telemóvel a navegação é
+  // instantânea entre páginas da mesma origem e a gaveta ficaria por cima.
+  if (drawer) {
+    drawer.addEventListener("click", function (e) {
+      if (e.target.closest("a")) menu(false);
     });
   }
 
-  /* --- Submenu de Serviços em ecrã estreito ---------------------------- */
-  // Em rato o submenu abre por :hover (CSS). Em toque não há hover, por isso
-  // o primeiro toque no pai abre em vez de navegar.
-  Array.prototype.forEach.call(
-    document.querySelectorAll(".nav__parent > a"),
-    function (link) {
-      link.addEventListener("click", function (e) {
-        if (window.innerWidth > 880) return;
-        var parent = link.parentElement;
-        if (parent.getAttribute("data-open") !== "true") {
-          e.preventDefault();
-          parent.setAttribute("data-open", "true");
-        }
-      });
-    },
-  );
+  /* --- Cabeçalho e botão de voltar ao topo ----------------------------- */
+  var header = document.querySelector(".header");
+  var aoTopo = document.querySelector(".to-top");
 
-  /* --- FAQ ------------------------------------------------------------- */
-  Array.prototype.forEach.call(
-    document.querySelectorAll(".faq__q"),
-    function (btn) {
-      btn.addEventListener("click", function () {
-        var item = btn.closest(".faq__item");
-        var open = item.getAttribute("data-open") === "true";
-        item.setAttribute("data-open", String(!open));
-        btn.setAttribute("aria-expanded", String(!open));
-      });
-    },
-  );
+  function aoRolar() {
+    var y = window.pageYOffset || document.documentElement.scrollTop;
+    if (header) header.classList.toggle("is-stuck", y > 8);
+    if (aoTopo) aoTopo.classList.toggle("is-visible", y > 600);
+  }
+
+  window.addEventListener("scroll", aoRolar, { passive: true });
+  aoRolar();
+
+  if (aoTopo) {
+    aoTopo.addEventListener("click", function () {
+      window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
+    });
+  }
 
   /* --- Contadores ------------------------------------------------------
      No site original em WordPress estes números ficavam presos em 0 — o
@@ -79,9 +75,10 @@
      `data-count` e é escrito de imediato se não houver IntersectionObserver
      ou se o visitante pedir menos movimento.                              */
   function animarContador(el) {
-    var alvo = parseFloat(el.getAttribute("data-count"));
+    var bruto = el.getAttribute("data-count");
+    var alvo = parseFloat(bruto);
     var sufixo = el.getAttribute("data-suffix") || "";
-    var casas = (el.getAttribute("data-count").split(".")[1] || "").length;
+    var casas = (bruto.split(".")[1] || "").length;
 
     if (reduced || !window.requestAnimationFrame) {
       el.textContent = alvo.toFixed(casas) + sufixo;
@@ -161,6 +158,12 @@
   if (form) {
     form.addEventListener("submit", function (e) {
       e.preventDefault();
+
+      if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+      }
+
       var d = new FormData(form);
       var linhas = [
         "*Novo pedido pelo website*",
@@ -193,10 +196,7 @@
   /* --- Ano do rodapé ---------------------------------------------------
      O original mostrava «© 2022» em todas as páginas. Aqui é sempre o ano
      corrente, sem ninguém ter de se lembrar.                              */
-  Array.prototype.forEach.call(
-    document.querySelectorAll("[data-ano]"),
-    function (el) {
-      el.textContent = String(new Date().getFullYear());
-    },
-  );
+  todos("[data-ano]", function (el) {
+    el.textContent = String(new Date().getFullYear());
+  });
 })();
