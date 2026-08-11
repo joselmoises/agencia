@@ -3,7 +3,8 @@
 Recriação de **agencia360.co.mz** em HTML/CSS/JS puro, sem WordPress, sem
 frameworks e sem dependências.
 
-**22 páginas**, todas em português.
+**44 páginas**: as 22 em português na raiz e as mesmas 22 em inglês sob
+`/en/`.
 
 ## Direcção visual
 
@@ -57,17 +58,22 @@ python -m http.server 8123
 O HTML **não se edita à mão** — é gerado.
 
 ```bash
-node build/build.js    # escreve as 22 páginas + sitemap.xml + robots.txt
+node build/build.js    # escreve as 44 páginas + sitemap.xml + robots.txt
 node build/check.js    # verifica ligações partidas e meta em falta
 ```
 
-Porquê um gerador: as 22 páginas partilham cabeçalho, rodapé e menu.
-Mudar um número de telefone à mão seria mudá-lo em 22 ficheiros, e mais
+Porquê um gerador: as 44 páginas partilham cabeçalho, rodapé e menu.
+Mudar um número de telefone à mão seria mudá-lo em 44 ficheiros, e mais
 tarde ou mais cedo um deles ficava para trás.
 
-- **`build/data.js`** — todo o conteúdo: textos, serviços, FAQ, preços,
-  contactos, equipa. **É aqui que se edita.**
-- **`build/build.js`** — os moldes HTML.
+- **`build/data.js`** · **`build/data.en.js`** — o catálogo: serviços,
+  sectores, FAQ, preços, equipa, páginas legais. **É aqui que se edita o
+  conteúdo.**
+- **`build/textos.pt.js`** · **`build/textos.en.js`** — os textos de
+  interface (menus, botões, cabeçalhos de secção) e a cópia das páginas
+  institucionais. Os dois ficheiros têm exactamente as mesmas chaves.
+- **`build/build.js`** — os moldes HTML. Não tem uma única palavra escrita
+  à mão: tudo vem de `T` (textos) ou de `D` (catálogo).
 - **`build/icones.js`** — os SVGs, extraídos do Font Awesome que o
   Elementor injectava.
 - **`build/check.js`** — validação: ligações internas, `<title>`,
@@ -97,8 +103,13 @@ agencia360-html/
 │   └── producao-videos-institucionais-mocambique/
 ├── portfolio/  ·  contacto/
 ├── politicas-de-privacidade/  ·  termos-e-condicoes/
+├── en/                                 as mesmas 22 páginas em inglês
+│   ├── about-us/  ·  services/  ·  portfolio/  ·  contact/
+│   ├── privacy-policy/  ·  terms-and-conditions/
+│   └── services/website-development-mozambique/websites-for-…/
 ├── sitemap.xml  ·  robots.txt
-├── build/          data.js · build.js · icones.js · check.js
+├── build/          data.js · data.en.js · textos.pt.js · textos.en.js
+│                   build.js · icones.js · check.js
 └── assets/
     ├── css/style.css      folha única, comentada por secções
     ├── js/main.js         vanilla, sem bibliotecas
@@ -109,6 +120,57 @@ Cada página de serviço tem: cabeçalho com migalhas de pão, visão geral em
 duas colunas com barra lateral que liga aos restantes serviços, o que está
 incluído, sectores atendidos, o processo, o artigo do blog que responde à
 dúvida daquele serviço, FAQ e CTA.
+
+## Duas línguas
+
+O português vive na raiz e o inglês em `/en/`. Não são dois sites: são os
+mesmos moldes corridos duas vezes, com dois pares de ficheiros de conteúdo.
+
+Os **slugs também são traduzidos** — `/servicos/hospedagem-de-sites/`
+corresponde a `/en/services/web-hosting/`. Um URL inglês com palavras
+portuguesas não se posiciona em pesquisas inglesas, e é aí que está o
+ganho de ter a versão.
+
+As páginas equivalentes nas duas línguas partilham uma **chave** (`home`,
+`servico:hospedagem-de-sites`, `sector:websites-para-hoteis`). A chave é
+sempre o slug português, e é ela que permite ao alternador de idioma e às
+etiquetas `hreflang` saberem para onde apontar. Nos ficheiros ingleses,
+o campo `ref` de cada serviço, sector e página legal guarda essa chave.
+
+Daí vem o que se ganhou face a pôr as duas versões lado a lado à mão:
+
+- **`hreflang` em todas as páginas**, mais `x-default` a apontar para o
+  português. O Google serve a versão certa a cada visitante em vez de
+  tratar as duas como conteúdo duplicado.
+- **O alternador de idioma leva à página equivalente**, não à página
+  inicial. Quem está a ler sobre alojamento continua a ler sobre
+  alojamento.
+- **Um só `sitemap.xml`**, com as alternativas declaradas em cada `<url>`.
+- **Um só `main.js`**: as duas frases de interface que ele escreve
+  escolhem-se pelo `lang` do `<html>`.
+
+### Acrescentar uma terceira língua
+
+Copiar `data.en.js` e `textos.en.js`, traduzir, e acrescentar uma linha ao
+array `IDIOMAS` no topo do `build.js`. Mais nada — as rotas, o alternador,
+os `hreflang` e o sitemap saem de lá.
+
+Três cuidados ao editar os ficheiros ingleses:
+
+1. `icone`, `cor`, `destaque`, `mostrarProcesso` e `mostrarLanders` são
+   estrutura, não texto. Se divergirem do `data.js`, as duas versões
+   deixam de ter o mesmo aspecto.
+2. `textos.en.js` tem de ter **as mesmas chaves** que `textos.pt.js`. Uma
+   chave em falta não rebenta o build — aparece `undefined` na página.
+3. Mudar um slug inglês muda o URL. Se a página já estiver indexada, é
+   preciso um redireccionamento no alojamento.
+
+### O que fica em português na versão inglesa
+
+Os **32 artigos do blog** estão em português e continuam no WordPress. Nas
+páginas inglesas, o rótulo do bloco de leitura relacionada diz «Related
+reading (in Portuguese)» e a introdução da secção de artigos avisa do
+mesmo — mais honesto do que deixar o leitor descobri-lo depois do clique.
 
 ## O blog **não** está aqui
 
@@ -202,14 +264,18 @@ estão assinalados com o comentário `CORRIGIDO` em `data.js`:
 ## Melhorias em relação ao original
 
 **SEO**
-- `<title>`, `meta description` e `canonical` próprios nas 22 páginas —
+- `<title>`, `meta description` e `canonical` próprios nas 44 páginas —
   verificado pelo `check.js`.
 - Open Graph e Twitter Card em todas as páginas.
+- **Versão inglesa completa**, com slugs traduzidos, `hreflang` recíproco
+  em todas as páginas e `x-default` no português — ver «Duas línguas».
 - JSON-LD: `ProfessionalService` nas páginas institucionais, `Service` +
-  `FAQPage` nas 15 páginas de serviço e sector. As perguntas frequentes
-  podem aparecer directamente nos resultados do Google.
+  `FAQPage` nas 15 páginas de serviço e sector, em cada língua. As
+  perguntas frequentes podem aparecer directamente nos resultados do
+  Google.
 - `sitemap.xml` gerado (o do original estava **vazio** — o plugin produzia
-  um `urlset` sem um único URL) e `robots.txt`.
+  um `urlset` sem um único URL) e `robots.txt`. Cada `<url>` declara as
+  suas alternativas de idioma.
 - Migalhas de pão em todas as páginas internas.
 - Barra lateral em cada página de serviço, a ligar às outras oito.
 - Ligação interna cruzada entre as 7 páginas por sector.
@@ -223,10 +289,16 @@ estão assinalados com o comentário `CORRIGIDO` em `data.js`:
 - Cartão «O que fazemos» no hero, em vez de uma foto de stock.
 - Secção «Como Trabalhamos» também na página inicial.
 - Botão de voltar ao topo.
+- Alternador PT/EN na barra superior e na gaveta — o original é só
+  português.
 
 **Acessibilidade**
 - Link «Saltar para o conteúdo», `aria-current` na página activa,
   `aria-expanded` no menu, `aria-label` nos ícones-link.
+- No alternador de idioma, a língua corrente é texto e não link — apontar
+  para a página onde já se está é ruído para quem navega por teclado. Os
+  links levam `lang` e `hreflang`, e o nome completo da língua fica em
+  `.sr-only` para os leitores de ecrã não terem de adivinhar «EN».
 - Os acordeões da FAQ são `<details>`/`<summary>` nativos — abrem sem
   JavaScript e são anunciados correctamente pelos leitores de ecrã.
 - Estados `:focus-visible` visíveis. A gaveta de navegação fica
@@ -256,7 +328,9 @@ estão assinalados com o comentário `CORRIGIDO` em `data.js`:
    array `parceiros`. Não é uma questão de design.
 2. **Portfólio.** A página tem seis cartões marcados como «Projecto por
    publicar», com um aviso encarnado visível na página. Substitua pelo
-   trabalho real no array `portfolio` e **apague o aviso** em `build.js`.
+   trabalho real no array `portfolio` — nos **dois** ficheiros de dados —
+   e **apague o aviso** (chave `portfolio.aviso` em `textos.pt.js` e
+   `textos.en.js`, mais o `<p class="notice">` em `build.js`).
 3. **Logótipo em branco.** O «agência» do logótipo é azul escuro e não se lê
    sobre o navy do rodapé, por isso está assente num chip branco. Uma
    variante branca do logótipo (como a `logo-branco.png` do Interdata)

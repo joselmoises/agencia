@@ -152,7 +152,36 @@
   /* --- Formulário -> WhatsApp ------------------------------------------
      Site estático, sem backend. Ao submeter compomos a mensagem e abrimos
      o WhatsApp da agência. Nenhum pedido se perde por não haver servidor.
-     Para receber por e-mail, ligar a Formspree/Netlify Forms — ver README. */
+     Para receber por e-mail, ligar a Formspree/Netlify Forms — ver README.
+
+     As duas únicas frases de interface deste ficheiro escolhem-se pelo
+     `lang` do <html>, que o gerador escreve por página. Um dicionário
+     pequeno evita ter de servir um main.js por idioma.                    */
+  var LINGUA = (document.documentElement.lang || "pt").slice(0, 2);
+
+  var FRASES = {
+    pt: {
+      titulo: "*Novo pedido pelo website*",
+      nome: "Nome",
+      empresa: "Empresa",
+      email: "E-mail",
+      telefone: "Telefone",
+      servico: "Serviço",
+      enviado: "Abrimos o WhatsApp com o seu pedido já escrito. Basta enviar.",
+    },
+    en: {
+      titulo: "*New enquiry from the website*",
+      nome: "Name",
+      empresa: "Company",
+      email: "E-mail",
+      telefone: "Phone",
+      servico: "Service",
+      enviado: "We opened WhatsApp with your enquiry already written. Just send it.",
+    },
+  };
+
+  var L = FRASES[LINGUA] || FRASES.pt;
+
   var form = document.getElementById("form-contacto");
 
   if (form) {
@@ -166,13 +195,13 @@
 
       var d = new FormData(form);
       var linhas = [
-        "*Novo pedido pelo website*",
+        L.titulo,
         "",
-        "Nome: " + (d.get("nome") || "—"),
-        "Empresa: " + (d.get("empresa") || "—"),
-        "E-mail: " + (d.get("email") || "—"),
-        "Telefone: " + (d.get("telefone") || "—"),
-        "Serviço: " + (d.get("servico") || "—"),
+        L.nome + ": " + (d.get("nome") || "—"),
+        L.empresa + ": " + (d.get("empresa") || "—"),
+        L.email + ": " + (d.get("email") || "—"),
+        L.telefone + ": " + (d.get("telefone") || "—"),
+        L.servico + ": " + (d.get("servico") || "—"),
         "",
         d.get("mensagem") || "",
       ];
@@ -187,8 +216,7 @@
       );
       var nota = document.getElementById("form-nota");
       if (nota) {
-        nota.textContent =
-          "Abrimos o WhatsApp com o seu pedido já escrito. Basta enviar.";
+        nota.textContent = L.enviado;
       }
     });
   }

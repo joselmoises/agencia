@@ -1,25 +1,223 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://agencia360.co.mz/</loc></url>
-  <url><loc>https://agencia360.co.mz/sobre-nos/</loc></url>
-  <url><loc>https://agencia360.co.mz/servicos/</loc></url>
-  <url><loc>https://agencia360.co.mz/servicos/criacao-de-websites-mocambique/</loc></url>
-  <url><loc>https://agencia360.co.mz/servicos/criacao-de-logotipos/</loc></url>
-  <url><loc>https://agencia360.co.mz/servicos/criacao-de-lojas-online/</loc></url>
-  <url><loc>https://agencia360.co.mz/servicos/gestao-de-redes-sociais/</loc></url>
-  <url><loc>https://agencia360.co.mz/servicos/criacao-de-e-mail-profissional/</loc></url>
-  <url><loc>https://agencia360.co.mz/servicos/branding-e-design-grafico/</loc></url>
-  <url><loc>https://agencia360.co.mz/servicos/hospedagem-de-sites/</loc></url>
-  <url><loc>https://agencia360.co.mz/servicos/producao-videos-institucionais-mocambique/</loc></url>
-  <url><loc>https://agencia360.co.mz/servicos/criacao-de-websites-mocambique/websites-para-advogados/</loc></url>
-  <url><loc>https://agencia360.co.mz/servicos/criacao-de-websites-mocambique/websites-para-clinicas/</loc></url>
-  <url><loc>https://agencia360.co.mz/servicos/criacao-de-websites-mocambique/websites-para-restaurantes/</loc></url>
-  <url><loc>https://agencia360.co.mz/servicos/criacao-de-websites-mocambique/websites-para-hoteis/</loc></url>
-  <url><loc>https://agencia360.co.mz/servicos/criacao-de-websites-mocambique/websites-para-imobiliarias/</loc></url>
-  <url><loc>https://agencia360.co.mz/servicos/criacao-de-websites-mocambique/website-para-ongs/</loc></url>
-  <url><loc>https://agencia360.co.mz/servicos/criacao-de-websites-mocambique/websites-para-construcao-civil/</loc></url>
-  <url><loc>https://agencia360.co.mz/portfolio/</loc></url>
-  <url><loc>https://agencia360.co.mz/contacto/</loc></url>
-  <url><loc>https://agencia360.co.mz/politicas-de-privacidade/</loc></url>
-  <url><loc>https://agencia360.co.mz/termos-e-condicoes/</loc></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://agencia360.co.mz/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-MZ" href="https://agencia360.co.mz/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://agencia360.co.mz/en/"/>
+  </url>
+  <url>
+    <loc>https://agencia360.co.mz/sobre-nos/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-MZ" href="https://agencia360.co.mz/sobre-nos/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://agencia360.co.mz/en/about-us/"/>
+  </url>
+  <url>
+    <loc>https://agencia360.co.mz/servicos/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-MZ" href="https://agencia360.co.mz/servicos/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://agencia360.co.mz/en/services/"/>
+  </url>
+  <url>
+    <loc>https://agencia360.co.mz/portfolio/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-MZ" href="https://agencia360.co.mz/portfolio/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://agencia360.co.mz/en/portfolio/"/>
+  </url>
+  <url>
+    <loc>https://agencia360.co.mz/contacto/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-MZ" href="https://agencia360.co.mz/contacto/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://agencia360.co.mz/en/contact/"/>
+  </url>
+  <url>
+    <loc>https://agencia360.co.mz/servicos/criacao-de-websites-mocambique/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-MZ" href="https://agencia360.co.mz/servicos/criacao-de-websites-mocambique/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://agencia360.co.mz/en/services/website-development-mozambique/"/>
+  </url>
+  <url>
+    <loc>https://agencia360.co.mz/servicos/criacao-de-logotipos/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-MZ" href="https://agencia360.co.mz/servicos/criacao-de-logotipos/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://agencia360.co.mz/en/services/logo-design/"/>
+  </url>
+  <url>
+    <loc>https://agencia360.co.mz/servicos/criacao-de-lojas-online/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-MZ" href="https://agencia360.co.mz/servicos/criacao-de-lojas-online/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://agencia360.co.mz/en/services/online-stores/"/>
+  </url>
+  <url>
+    <loc>https://agencia360.co.mz/servicos/gestao-de-redes-sociais/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-MZ" href="https://agencia360.co.mz/servicos/gestao-de-redes-sociais/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://agencia360.co.mz/en/services/social-media-management/"/>
+  </url>
+  <url>
+    <loc>https://agencia360.co.mz/servicos/criacao-de-e-mail-profissional/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-MZ" href="https://agencia360.co.mz/servicos/criacao-de-e-mail-profissional/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://agencia360.co.mz/en/services/professional-email/"/>
+  </url>
+  <url>
+    <loc>https://agencia360.co.mz/servicos/branding-e-design-grafico/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-MZ" href="https://agencia360.co.mz/servicos/branding-e-design-grafico/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://agencia360.co.mz/en/services/branding-and-graphic-design/"/>
+  </url>
+  <url>
+    <loc>https://agencia360.co.mz/servicos/hospedagem-de-sites/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-MZ" href="https://agencia360.co.mz/servicos/hospedagem-de-sites/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://agencia360.co.mz/en/services/web-hosting/"/>
+  </url>
+  <url>
+    <loc>https://agencia360.co.mz/servicos/producao-videos-institucionais-mocambique/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-MZ" href="https://agencia360.co.mz/servicos/producao-videos-institucionais-mocambique/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://agencia360.co.mz/en/services/corporate-video-production/"/>
+  </url>
+  <url>
+    <loc>https://agencia360.co.mz/servicos/criacao-de-websites-mocambique/websites-para-advogados/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-MZ" href="https://agencia360.co.mz/servicos/criacao-de-websites-mocambique/websites-para-advogados/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://agencia360.co.mz/en/services/website-development-mozambique/websites-for-lawyers/"/>
+  </url>
+  <url>
+    <loc>https://agencia360.co.mz/servicos/criacao-de-websites-mocambique/websites-para-clinicas/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-MZ" href="https://agencia360.co.mz/servicos/criacao-de-websites-mocambique/websites-para-clinicas/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://agencia360.co.mz/en/services/website-development-mozambique/websites-for-clinics/"/>
+  </url>
+  <url>
+    <loc>https://agencia360.co.mz/servicos/criacao-de-websites-mocambique/websites-para-restaurantes/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-MZ" href="https://agencia360.co.mz/servicos/criacao-de-websites-mocambique/websites-para-restaurantes/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://agencia360.co.mz/en/services/website-development-mozambique/websites-for-restaurants/"/>
+  </url>
+  <url>
+    <loc>https://agencia360.co.mz/servicos/criacao-de-websites-mocambique/websites-para-hoteis/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-MZ" href="https://agencia360.co.mz/servicos/criacao-de-websites-mocambique/websites-para-hoteis/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://agencia360.co.mz/en/services/website-development-mozambique/websites-for-hotels/"/>
+  </url>
+  <url>
+    <loc>https://agencia360.co.mz/servicos/criacao-de-websites-mocambique/websites-para-imobiliarias/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-MZ" href="https://agencia360.co.mz/servicos/criacao-de-websites-mocambique/websites-para-imobiliarias/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://agencia360.co.mz/en/services/website-development-mozambique/websites-for-real-estate/"/>
+  </url>
+  <url>
+    <loc>https://agencia360.co.mz/servicos/criacao-de-websites-mocambique/website-para-ongs/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-MZ" href="https://agencia360.co.mz/servicos/criacao-de-websites-mocambique/website-para-ongs/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://agencia360.co.mz/en/services/website-development-mozambique/websites-for-ngos/"/>
+  </url>
+  <url>
+    <loc>https://agencia360.co.mz/servicos/criacao-de-websites-mocambique/websites-para-construcao-civil/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-MZ" href="https://agencia360.co.mz/servicos/criacao-de-websites-mocambique/websites-para-construcao-civil/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://agencia360.co.mz/en/services/website-development-mozambique/websites-for-construction-companies/"/>
+  </url>
+  <url>
+    <loc>https://agencia360.co.mz/politicas-de-privacidade/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-MZ" href="https://agencia360.co.mz/politicas-de-privacidade/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://agencia360.co.mz/en/privacy-policy/"/>
+  </url>
+  <url>
+    <loc>https://agencia360.co.mz/termos-e-condicoes/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-MZ" href="https://agencia360.co.mz/termos-e-condicoes/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://agencia360.co.mz/en/terms-and-conditions/"/>
+  </url>
+  <url>
+    <loc>https://agencia360.co.mz/en/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-MZ" href="https://agencia360.co.mz/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://agencia360.co.mz/en/"/>
+  </url>
+  <url>
+    <loc>https://agencia360.co.mz/en/about-us/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-MZ" href="https://agencia360.co.mz/sobre-nos/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://agencia360.co.mz/en/about-us/"/>
+  </url>
+  <url>
+    <loc>https://agencia360.co.mz/en/services/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-MZ" href="https://agencia360.co.mz/servicos/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://agencia360.co.mz/en/services/"/>
+  </url>
+  <url>
+    <loc>https://agencia360.co.mz/en/portfolio/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-MZ" href="https://agencia360.co.mz/portfolio/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://agencia360.co.mz/en/portfolio/"/>
+  </url>
+  <url>
+    <loc>https://agencia360.co.mz/en/contact/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-MZ" href="https://agencia360.co.mz/contacto/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://agencia360.co.mz/en/contact/"/>
+  </url>
+  <url>
+    <loc>https://agencia360.co.mz/en/services/website-development-mozambique/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-MZ" href="https://agencia360.co.mz/servicos/criacao-de-websites-mocambique/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://agencia360.co.mz/en/services/website-development-mozambique/"/>
+  </url>
+  <url>
+    <loc>https://agencia360.co.mz/en/services/logo-design/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-MZ" href="https://agencia360.co.mz/servicos/criacao-de-logotipos/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://agencia360.co.mz/en/services/logo-design/"/>
+  </url>
+  <url>
+    <loc>https://agencia360.co.mz/en/services/online-stores/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-MZ" href="https://agencia360.co.mz/servicos/criacao-de-lojas-online/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://agencia360.co.mz/en/services/online-stores/"/>
+  </url>
+  <url>
+    <loc>https://agencia360.co.mz/en/services/social-media-management/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-MZ" href="https://agencia360.co.mz/servicos/gestao-de-redes-sociais/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://agencia360.co.mz/en/services/social-media-management/"/>
+  </url>
+  <url>
+    <loc>https://agencia360.co.mz/en/services/professional-email/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-MZ" href="https://agencia360.co.mz/servicos/criacao-de-e-mail-profissional/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://agencia360.co.mz/en/services/professional-email/"/>
+  </url>
+  <url>
+    <loc>https://agencia360.co.mz/en/services/branding-and-graphic-design/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-MZ" href="https://agencia360.co.mz/servicos/branding-e-design-grafico/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://agencia360.co.mz/en/services/branding-and-graphic-design/"/>
+  </url>
+  <url>
+    <loc>https://agencia360.co.mz/en/services/web-hosting/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-MZ" href="https://agencia360.co.mz/servicos/hospedagem-de-sites/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://agencia360.co.mz/en/services/web-hosting/"/>
+  </url>
+  <url>
+    <loc>https://agencia360.co.mz/en/services/corporate-video-production/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-MZ" href="https://agencia360.co.mz/servicos/producao-videos-institucionais-mocambique/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://agencia360.co.mz/en/services/corporate-video-production/"/>
+  </url>
+  <url>
+    <loc>https://agencia360.co.mz/en/services/website-development-mozambique/websites-for-lawyers/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-MZ" href="https://agencia360.co.mz/servicos/criacao-de-websites-mocambique/websites-para-advogados/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://agencia360.co.mz/en/services/website-development-mozambique/websites-for-lawyers/"/>
+  </url>
+  <url>
+    <loc>https://agencia360.co.mz/en/services/website-development-mozambique/websites-for-clinics/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-MZ" href="https://agencia360.co.mz/servicos/criacao-de-websites-mocambique/websites-para-clinicas/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://agencia360.co.mz/en/services/website-development-mozambique/websites-for-clinics/"/>
+  </url>
+  <url>
+    <loc>https://agencia360.co.mz/en/services/website-development-mozambique/websites-for-restaurants/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-MZ" href="https://agencia360.co.mz/servicos/criacao-de-websites-mocambique/websites-para-restaurantes/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://agencia360.co.mz/en/services/website-development-mozambique/websites-for-restaurants/"/>
+  </url>
+  <url>
+    <loc>https://agencia360.co.mz/en/services/website-development-mozambique/websites-for-hotels/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-MZ" href="https://agencia360.co.mz/servicos/criacao-de-websites-mocambique/websites-para-hoteis/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://agencia360.co.mz/en/services/website-development-mozambique/websites-for-hotels/"/>
+  </url>
+  <url>
+    <loc>https://agencia360.co.mz/en/services/website-development-mozambique/websites-for-real-estate/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-MZ" href="https://agencia360.co.mz/servicos/criacao-de-websites-mocambique/websites-para-imobiliarias/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://agencia360.co.mz/en/services/website-development-mozambique/websites-for-real-estate/"/>
+  </url>
+  <url>
+    <loc>https://agencia360.co.mz/en/services/website-development-mozambique/websites-for-ngos/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-MZ" href="https://agencia360.co.mz/servicos/criacao-de-websites-mocambique/website-para-ongs/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://agencia360.co.mz/en/services/website-development-mozambique/websites-for-ngos/"/>
+  </url>
+  <url>
+    <loc>https://agencia360.co.mz/en/services/website-development-mozambique/websites-for-construction-companies/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-MZ" href="https://agencia360.co.mz/servicos/criacao-de-websites-mocambique/websites-para-construcao-civil/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://agencia360.co.mz/en/services/website-development-mozambique/websites-for-construction-companies/"/>
+  </url>
+  <url>
+    <loc>https://agencia360.co.mz/en/privacy-policy/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-MZ" href="https://agencia360.co.mz/politicas-de-privacidade/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://agencia360.co.mz/en/privacy-policy/"/>
+  </url>
+  <url>
+    <loc>https://agencia360.co.mz/en/terms-and-conditions/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-MZ" href="https://agencia360.co.mz/termos-e-condicoes/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://agencia360.co.mz/en/terms-and-conditions/"/>
+  </url>
 </urlset>

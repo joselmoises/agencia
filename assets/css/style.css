@@ -197,10 +197,31 @@ strong{color:var(--ink);font-weight:700}
 .topbar-info a,.topbar-info span{display:inline-flex;align-items:center;gap:.5rem;transition:var(--t)}
 .topbar-info a:hover{color:#fff}
 .topbar-info svg{width:14px;height:14px;color:var(--brand);flex:none}
+.topbar-actions{display:flex;align-items:center;gap:1.1rem;flex:none}
 .topbar-social{display:flex;gap:.85rem}
 .topbar-social a{color:#C3C8DC;transition:var(--t)}
 .topbar-social a:hover{color:#fff;transform:translateY(-2px)}
 .topbar-social svg{width:15px;height:15px}
+
+/* Alternador de idioma. Duas siglas, a corrente sem link — apontar para a
+   página onde já se está é ruído para quem navega por teclado. */
+.langs{display:flex;align-items:center;gap:2px;padding:2px;border-radius:999px;background:rgb(255 255 255 / .1)}
+.langs a,.langs span{
+  padding:.2rem .55rem;border-radius:999px;
+  font-size:.74rem;font-weight:700;letter-spacing:.04em;
+  color:#C3C8DC;transition:var(--t);
+}
+.langs a:hover{color:#fff;background:rgb(255 255 255 / .12)}
+.langs [aria-current="true"]{background:var(--brand);color:#fff}
+
+/* Na gaveta o fundo é branco, por isso as cores invertem-se. */
+.langs--drawer{
+  margin-top:1.5rem;width:max-content;
+  background:var(--mist);border:1px solid var(--line);
+}
+.langs--drawer a,.langs--drawer span{font-size:.8rem;padding:.35rem .8rem;color:var(--muted)}
+.langs--drawer a:hover{color:var(--brand);background:var(--brand-soft)}
+.langs--drawer [aria-current="true"]{background:var(--brand);color:#fff}
 
 /* ---------- 7. Cabeçalho ---------- */
 .header{

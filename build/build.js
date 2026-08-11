@@ -1,12 +1,28 @@
 /* =========================================================================
    Agência360 — gerador do site estático.
    Corre com:  node build/build.js
-   Lê o conteúdo de data.js e escreve o HTML na raiz do projecto.
+   Lê o conteúdo de data.js / data.en.js e escreve o HTML na raiz.
 
-   Porquê um gerador e não 22 ficheiros escritos à mão: o cabeçalho, o
+   Porquê um gerador e não 44 ficheiros escritos à mão: o cabeçalho, o
    rodapé e o menu são iguais em todas as páginas. Mudar um contacto
-   passaria a ser mudá-lo em 22 sítios — e mais tarde ou mais cedo um
+   passaria a ser mudá-lo em 44 sítios — e mais tarde ou mais cedo um
    deles ficava para trás.
+
+   Duas línguas, um só molde
+   -------------------------
+   O português vive na raiz (`/servicos/`) e o inglês em `/en/`
+   (`/en/services/`). Cada idioma traz dois ficheiros:
+
+     data.js     + textos.pt.js   → português
+     data.en.js  + textos.en.js   → inglês
+
+   Os moldes abaixo não têm uma única palavra escrita à mão: tudo vem de
+   `T` (textos de interface) ou de `D` (catálogo). Acrescentar uma terceira
+   língua é acrescentar dois ficheiros e uma linha em IDIOMAS.
+
+   As páginas equivalentes nas duas línguas partilham uma *chave* (`home`,
+   `servico:hospedagem-de-sites`, ...). É a chave que permite ao alternador
+   de idioma e às etiquetas `hreflang` saberem para onde apontar.
 
    A apresentação segue o padrão de UI do projecto irmão `interdata-html`:
    as mesmas grelhas, a mesma escala tipográfica e o mesmo vocabulário de
@@ -16,10 +32,14 @@
 
 const fs = require("fs");
 const path = require("path");
-const D = require("./data");
 
 const RAIZ = path.join(__dirname, "..");
-const { site } = D;
+
+/* Ordem importa: o primeiro é o idioma da raiz do site. */
+const IDIOMAS = [
+  { textos: require("./textos.pt"), dados: require("./data") },
+  { textos: require("./textos.en"), dados: require("./data.en") },
+];
 
 /* --- Utilitários -------------------------------------------------------- */
 const esc = (s) =>
@@ -34,6 +54,12 @@ function rel(dir) {
   const n = dir === "" ? 0 : dir.split("/").length;
   return n === 0 ? "" : "../".repeat(n);
 }
+
+/** Junta segmentos de caminho, ignorando os vazios (a raiz do português). */
+const junta = (...p) => p.filter(Boolean).join("/");
+
+/** Identidade partilhada entre as duas línguas: o slug português. */
+const chaveDe = (x) => x.ref || x.slug;
 
 /* --- Ícones -------------------------------------------------------------
    São os mesmos Font Awesome que o Elementor injecta no site original,
@@ -57,23 +83,95 @@ const FECHAR = linha(`<path d="M18 6 6 18M6 6l12 12"/>`);
 const SUBIR = linha(`<path d="M12 19V5M5 12l7-7 7 7"/>`);
 const RELOGIO = linha(`<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>`, 2);
 
-/* --- Cabeça ------------------------------------------------------------- */
-function head(p) {
-  const r = rel(p.dir);
-  const canonical = `${site.url}/${p.dir ? p.dir + "/" : ""}`;
-  return `<!doctype html>
-<html lang="pt-MZ">
+/* --- Rotas --------------------------------------------------------------
+   Para cada idioma, o mapa `chave -> directório`. Construído antes de se
+   escrever seja o que for, porque cada página precisa de saber onde vivem
+   as suas equivalentes nas outras línguas.                                */
+function rotas({ textos: T, dados: D }) {
+  const base = T.caminhos.base;
+  const dirServicos = junta(base, T.caminhos.servicos);
+  const websites = D.servicos.find(
+    (s) => chaveDe(s) === "criacao-de-websites-mocambique",
+  );
+
+  const mapa = {
+    home: base,
+    sobre: junta(base, T.caminhos.sobre),
+    servicos: dirServicos,
+    portfolio: junta(base, T.caminhos.portfolio),
+    contacto: junta(base, T.caminhos.contacto),
+  };
+  D.servicos.forEach((s) => {
+    mapa[`servico:${chaveDe(s)}`] = junta(dirServicos, s.slug);
+  });
+  D.landers.forEach((l) => {
+    mapa[`sector:${chaveDe(l)}`] = junta(dirServicos, websites.slug, l.slug);
+  });
+  D.legais.forEach((l) => {
+    mapa[`legal:${chaveDe(l)}`] = junta(base, l.slug);
+  });
+  return mapa;
+}
+
+const ROTAS = IDIOMAS.map(rotas);
+
+/* =========================================================================
+   Geração de um idioma. Tudo o que se segue vive dentro desta função para
+   que `T`, `D` e `R` sejam os do idioma corrente.
+   ========================================================================= */
+function gerar(indice) {
+  const { textos: T, dados: D } = IDIOMAS[indice];
+  const { site } = D;
+  const R = ROTAS[indice];
+
+  /** URL relativo de uma chave de página, a partir da página actual. */
+  const liga = (p, chave) => {
+    const d = R[chave];
+    if (d === undefined) throw new Error(`rota desconhecida: ${chave}`);
+    return rel(p.dir) + (d ? d + "/" : "");
+  };
+
+  /** URL absoluto de um directório. */
+  const absoluto = (dir) => `${site.url}/${dir ? dir + "/" : ""}`;
+
+  /* --- Cabeça ----------------------------------------------------------- */
+  function head(p) {
+    const r = rel(p.dir);
+    const canonical = absoluto(p.dir);
+
+    /* Uma etiqueta por idioma, mais o x-default a apontar para o original. */
+    const alternativas = IDIOMAS.map((L, i) => {
+      const href = absoluto(ROTAS[i][p.chave]);
+      const linhas = [
+        `<link rel="alternate" hreflang="${L.textos.hreflang}" href="${href}">`,
+      ];
+      if (L.textos.omissao)
+        linhas.push(`<link rel="alternate" hreflang="x-default" href="${href}">`);
+      return linhas.join("\n");
+    }).join("\n");
+
+    const outrosLocales = IDIOMAS.filter((_, i) => i !== indice)
+      .map(
+        (L) =>
+          `<meta property="og:locale:alternate" content="${L.textos.ogLocale}">`,
+      )
+      .join("\n");
+
+    return `<!doctype html>
+<html lang="${T.lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(p.metaTitulo)}</title>
 <meta name="description" content="${esc(p.metaDesc)}">
 <link rel="canonical" href="${canonical}">
+${alternativas}
 <meta name="theme-color" content="#182951">
 
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="${esc(site.nome)}">
-<meta property="og:locale" content="pt_MZ">
+<meta property="og:locale" content="${T.ogLocale}">
+${outrosLocales}
 <meta property="og:url" content="${canonical}">
 <meta property="og:title" content="${esc(p.metaTitulo)}">
 <meta property="og:description" content="${esc(p.metaDesc)}">
@@ -97,67 +195,90 @@ function head(p) {
 ${p.jsonLd ? `<script type="application/ld+json">${JSON.stringify(p.jsonLd)}</script>` : ""}
 </head>
 <body>
-<a class="skip" href="#conteudo">Saltar para o conteúdo</a>`;
-}
+<a class="skip" href="#conteudo">${esc(T.saltar)}</a>`;
+  }
 
-/* --- Barra superior ------------------------------------------------------
-   Não existe no original. Põe o telefone e o e-mail acima da dobra, em vez
-   de os esconder no rodapé.                                                */
-function topbar() {
-  return `
+  /* --- Alternador de idioma --------------------------------------------
+     O idioma corrente não é um link para si próprio: é texto. Os outros
+     apontam para a *mesma* página na outra língua, não para a inicial —
+     quem está a ler a página de hospedagem quer a de hospedagem.         */
+  function idiomas(p, classe) {
+    const itens = IDIOMAS.map((L, i) => {
+      const t = L.textos;
+      if (i === indice)
+        return `<span aria-current="true">${esc(t.rotuloCurto)}</span>`;
+      const href = rel(p.dir) + (ROTAS[i][p.chave] ? ROTAS[i][p.chave] + "/" : "");
+      const titulo = t.codigo === "en" ? T.verEmIngles : T.verEmPortugues;
+      return `<a href="${href}" hreflang="${t.hreflang}" lang="${t.lang}" title="${esc(titulo)}"><span class="sr-only">${esc(t.rotulo)}</span><span aria-hidden="true">${esc(t.rotuloCurto)}</span></a>`;
+    }).join("");
+    return `<div class="${classe}" role="group" aria-label="${esc(T.idioma)}">${itens}</div>`;
+  }
+
+  /* --- Barra superior ----------------------------------------------------
+     Não existe no original. Põe o telefone e o e-mail acima da dobra, em vez
+     de os esconder no rodapé.                                              */
+  function topbar(p) {
+    return `
 <div class="topbar">
   <div class="container">
     <div class="topbar-info">
       <a href="mailto:${site.email}">${ico("envelope")}<span>${esc(site.email)}</span></a>
       <a href="tel:${site.telefoneHref}">${ico("phone-alt")}<span>${esc(site.telefone)}</span></a>
       <span>${ico("map-marker-alt")}${esc(site.morada)}, ${esc(site.cidade)}</span>
-      <span>${RELOGIO}Segunda a Sexta, 8h–17h</span>
+      <span>${RELOGIO}${esc(T.horario)}</span>
     </div>
-    <div class="topbar-social">
-      <a href="${site.instagram}" target="_blank" rel="noopener" aria-label="Instagram da ${esc(site.nome)}">${ico("instagram")}</a>
+    <div class="topbar-actions">
+      ${idiomas(p, "langs")}
+      <div class="topbar-social">
+        <a href="${site.instagram}" target="_blank" rel="noopener" aria-label="${esc(T.aria.instagram(site.nome))}">${ico("instagram")}</a>
+      </div>
     </div>
   </div>
 </div>`;
-}
+  }
 
-/* --- Cabeçalho ---------------------------------------------------------- */
-function header(p) {
-  const r = rel(p.dir);
-  const activo = (d) =>
-    p.dir === d || (d && p.dir.startsWith(d + "/"))
-      ? ' aria-current="page"'
-      : "";
+  /* --- Cabeçalho -------------------------------------------------------- */
+  function header(p) {
+    const r = rel(p.dir);
+    /* A página inicial só está activa quando é ela mesma: em inglês vive em
+       `/en/`, e um prefixo cego marcaria «Home» em todas as páginas. */
+    const activo = (chave) => {
+      const d = R[chave];
+      const exacto = p.dir === d;
+      const dentro = chave !== "home" && d !== "" && p.dir.startsWith(d + "/");
+      return exacto || dentro ? ' aria-current="page"' : "";
+    };
 
-  const submenu = D.servicos
-    .map(
-      (s) =>
-        `<li><a href="${r}servicos/${s.slug}/"${activo("servicos/" + s.slug)}>${esc(s.nav)}</a></li>`,
-    )
-    .join("\n          ");
+    const submenu = D.servicos
+      .map(
+        (s) =>
+          `<li><a href="${liga(p, `servico:${chaveDe(s)}`)}"${activo(`servico:${chaveDe(s)}`)}>${esc(s.nav)}</a></li>`,
+      )
+      .join("\n          ");
 
-  return `${topbar()}
+    return `${topbar(p)}
 <header class="header">
   <div class="container">
-    <a class="header__logo" href="${r}" aria-label="${esc(site.nome)} — página inicial">
+    <a class="header__logo" href="${liga(p, "home")}" aria-label="${esc(T.aria.inicial(site.nome))}">
       <img src="${r}assets/img/logo.png" alt="${esc(site.nome)}" width="1024" height="358">
     </a>
 
     <ul class="nav">
-      <li><a href="${r}"${activo("")}>Home</a></li>
-      <li><a href="${r}sobre-nos/"${activo("sobre-nos")}>Sobre Nós</a></li>
+      <li><a href="${liga(p, "home")}"${activo("home")}>${esc(T.nav.home)}</a></li>
+      <li><a href="${liga(p, "sobre")}"${activo("sobre")}>${esc(T.nav.sobre)}</a></li>
       <li class="nav__parent">
-        <a href="${r}servicos/"${activo("servicos")}>Serviços <span class="nav__caret">${CARET}</span></a>
+        <a href="${liga(p, "servicos")}"${activo("servicos")}>${esc(T.nav.servicos)} <span class="nav__caret">${CARET}</span></a>
         <ul class="nav__sub">
           ${submenu}
         </ul>
       </li>
-      <li><a href="${r}portfolio/"${activo("portfolio")}>Portfólio</a></li>
-      <li><a href="${r}contacto/"${activo("contacto")}>Contacto</a></li>
+      <li><a href="${liga(p, "portfolio")}"${activo("portfolio")}>${esc(T.nav.portfolio)}</a></li>
+      <li><a href="${liga(p, "contacto")}"${activo("contacto")}>${esc(T.nav.contacto)}</a></li>
     </ul>
 
-    <a class="btn btn-primary header__cta" href="${r}contacto/">Pedir Cotação</a>
+    <a class="btn btn-primary header__cta" href="${liga(p, "contacto")}">${esc(T.botoes.cotacao)}</a>
 
-    <button class="burger" type="button" aria-expanded="false" aria-controls="drawer" aria-label="Abrir menu">
+    <button class="burger" type="button" aria-expanded="false" aria-controls="drawer" aria-label="${esc(T.nav.abrirMenu)}">
       <span></span>
     </button>
   </div>
@@ -168,46 +289,56 @@ function header(p) {
 <div class="drawer" id="drawer">
   <div class="drawer__head">
     <img src="${r}assets/img/logo.png" alt="${esc(site.nome)}" width="1024" height="358">
-    <button class="drawer__close" type="button" aria-label="Fechar menu">${FECHAR}</button>
+    <button class="drawer__close" type="button" aria-label="${esc(T.nav.fecharMenu)}">${FECHAR}</button>
   </div>
-  <nav aria-label="Menu principal">
+  <nav aria-label="${esc(T.nav.menuPrincipal)}">
     <ul>
-      <li><a href="${r}"${activo("")}>Home</a></li>
-      <li><a href="${r}sobre-nos/"${activo("sobre-nos")}>Sobre Nós</a></li>
+      <li><a href="${liga(p, "home")}"${activo("home")}>${esc(T.nav.home)}</a></li>
+      <li><a href="${liga(p, "sobre")}"${activo("sobre")}>${esc(T.nav.sobre)}</a></li>
       <li>
-        <details${p.dir.startsWith("servicos") ? " open" : ""}>
-          <summary>Serviços</summary>
+        <details${p.dir.startsWith(R.servicos) ? " open" : ""}>
+          <summary>${esc(T.nav.servicos)}</summary>
           <ul>
-            <li><a href="${r}servicos/">Todos os serviços</a></li>
+            <li><a href="${liga(p, "servicos")}">${esc(T.nav.todosServicos)}</a></li>
             ${submenu}
           </ul>
         </details>
       </li>
-      <li><a href="${r}portfolio/"${activo("portfolio")}>Portfólio</a></li>
-      <li><a href="${r}contacto/"${activo("contacto")}>Contacto</a></li>
+      <li><a href="${liga(p, "portfolio")}"${activo("portfolio")}>${esc(T.nav.portfolio)}</a></li>
+      <li><a href="${liga(p, "contacto")}"${activo("contacto")}>${esc(T.nav.contacto)}</a></li>
     </ul>
   </nav>
-  <a class="btn btn-primary btn-block" href="${r}contacto/">Pedir Cotação</a>
+  ${idiomas(p, "langs langs--drawer")}
+  <a class="btn btn-primary btn-block" href="${liga(p, "contacto")}">${esc(T.botoes.cotacao)}</a>
 </div>
 
 <main id="conteudo">`;
-}
+  }
 
-/* --- Rodapé ------------------------------------------------------------- */
-function footer(p) {
-  const r = rel(p.dir);
-  const servicosLinks = D.servicos
-    .slice(0, 5)
-    .map((s) => `<li><a href="${r}servicos/${s.slug}/">${esc(s.nav)}</a></li>`)
-    .join("\n          ");
-  const landersLinks = D.landers
-    .map(
-      (l) =>
-        `<li><a href="${r}servicos/criacao-de-websites-mocambique/${l.slug}/">${esc(l.nav)}</a></li>`,
-    )
-    .join("\n          ");
+  /* --- Rodapé ----------------------------------------------------------- */
+  function footer(p) {
+    const r = rel(p.dir);
+    const servicosLinks = D.servicos
+      .slice(0, 5)
+      .map(
+        (s) =>
+          `<li><a href="${liga(p, `servico:${chaveDe(s)}`)}">${esc(s.nav)}</a></li>`,
+      )
+      .join("\n          ");
+    const landersLinks = D.landers
+      .map(
+        (l) =>
+          `<li><a href="${liga(p, `sector:${chaveDe(l)}`)}">${esc(l.nav)}</a></li>`,
+      )
+      .join("\n          ");
+    const legaisLinks = D.legais
+      .map(
+        (l) =>
+          `<li><a href="${liga(p, `legal:${chaveDe(l)}`)}">${esc(l.titulo)}</a></li>`,
+      )
+      .join("\n        ");
 
-  return `
+    return `
 </main>
 
 <footer class="footer">
@@ -220,13 +351,13 @@ function footer(p) {
         <img src="${r}assets/img/logo.png" alt="${esc(site.nome)}" width="1024" height="358">
         <p>${esc(site.descricao)}</p>
         <div class="footer__social">
-          <a href="${site.instagram}" aria-label="Instagram da ${esc(site.nome)}" target="_blank" rel="noopener">${ico("instagram")}</a>
-          <a href="https://api.whatsapp.com/send?phone=${site.whatsapp}" aria-label="WhatsApp da ${esc(site.nome)}" target="_blank" rel="noopener">${ico("whatsapp")}</a>
+          <a href="${site.instagram}" aria-label="${esc(T.aria.instagram(site.nome))}" target="_blank" rel="noopener">${ico("instagram")}</a>
+          <a href="https://api.whatsapp.com/send?phone=${site.whatsapp}" aria-label="${esc(T.aria.whatsapp(site.nome))}" target="_blank" rel="noopener">${ico("whatsapp")}</a>
         </div>
       </div>
 
       <div>
-        <h2>Contactos</h2>
+        <h2>${esc(T.rodape.contactos)}</h2>
         <ul class="footer__contacts">
           <li>${ico("map-marker-alt")}<span>${esc(site.morada)}, ${esc(site.cidade)}</span></li>
           <li>${ico("envelope")}<a href="mailto:${site.email}">${esc(site.email)}</a></li>
@@ -236,25 +367,25 @@ function footer(p) {
       </div>
 
       <div>
-        <h2>Informações</h2>
+        <h2>${esc(T.rodape.informacoes)}</h2>
         <ul>
-          <li><a href="${r}sobre-nos/">Sobre Nós</a></li>
-          <li><a href="${r}servicos/">Serviços</a></li>
-          <li><a href="${r}portfolio/">Portfólio</a></li>
-          <li><a href="${r}contacto/">Contacto</a></li>
-          <li><a href="${site.url}/blog/">Blog</a></li>
+          <li><a href="${liga(p, "sobre")}">${esc(T.nav.sobre)}</a></li>
+          <li><a href="${liga(p, "servicos")}">${esc(T.nav.servicos)}</a></li>
+          <li><a href="${liga(p, "portfolio")}">${esc(T.nav.portfolio)}</a></li>
+          <li><a href="${liga(p, "contacto")}">${esc(T.nav.contacto)}</a></li>
+          <li><a href="${site.url}/blog/">${esc(T.rodape.blog)}</a></li>
         </ul>
       </div>
 
       <div>
-        <h2>Serviços</h2>
+        <h2>${esc(T.rodape.servicos)}</h2>
         <ul>
           ${servicosLinks}
         </ul>
       </div>
 
       <div>
-        <h2>Criação de Websites</h2>
+        <h2>${esc(T.rodape.websites)}</h2>
         <ul>
           ${landersLinks}
         </ul>
@@ -264,38 +395,36 @@ function footer(p) {
     <div class="footer__bottom">
       <!-- O original mostrava «© 2022» em todas as páginas. O ano é escrito
            pelo main.js; o valor aqui é só o que se vê sem JavaScript. -->
-      <p>© <span data-ano>2026</span> ${esc(site.nome)}. Todos os direitos reservados. ${esc(site.grupo)}.</p>
+      <p>© <span data-ano>2026</span> ${esc(site.nome)}. ${esc(T.rodape.direitos)} ${esc(site.grupo)}.</p>
       <ul>
-        <li><a href="${r}politicas-de-privacidade/">Políticas de Privacidade</a></li>
-        <li><a href="${r}termos-e-condicoes/">Termos e Condições</a></li>
+        ${legaisLinks}
       </ul>
     </div>
   </div>
 </footer>
 
-<a class="wa" href="https://api.whatsapp.com/send?phone=${site.whatsapp}&text=${encodeURIComponent("Olá, vim através do vosso website e gostaria de pedir mais informações ou um orçamento.")}" target="_blank" rel="noopener" aria-label="Falar connosco pelo WhatsApp">${ico("whatsapp")}</a>
-<button class="to-top" type="button" aria-label="Voltar ao topo">${SUBIR}</button>
+<a class="wa" href="https://api.whatsapp.com/send?phone=${site.whatsapp}&text=${encodeURIComponent(T.waMensagem)}" target="_blank" rel="noopener" aria-label="${esc(T.aria.falarWhatsapp)}">${ico("whatsapp")}</a>
+<button class="to-top" type="button" aria-label="${esc(T.aria.voltarTopo)}">${SUBIR}</button>
 
 <script src="${r}assets/js/main.js" defer></script>
 </body>
 </html>`;
-}
+  }
 
-/* --- Blocos reutilizáveis ---------------------------------------------- */
+  /* --- Blocos reutilizáveis --------------------------------------------- */
 
-/** Cabeçalho das páginas internas: migalhas, eyebrow, H1 e chamada. */
-function pageHead(p, { h1, eyebrow, intro, crumbs, acoes = true }) {
-  const r = rel(p.dir);
-  const migalhas = crumbs
-    ? `<ul class="crumbs">${crumbs
-        .map((c) =>
-          c.href !== undefined
-            ? `<li><a href="${r}${c.href}">${esc(c.txt)}</a></li>`
-            : `<li>${esc(c.txt)}</li>`,
-        )
-        .join("")}</ul>`
-    : "";
-  return `
+  /** Cabeçalho das páginas internas: migalhas, eyebrow, H1 e chamada. */
+  function pageHead(p, { h1, eyebrow, intro, crumbs, acoes = true }) {
+    const migalhas = crumbs
+      ? `<ul class="crumbs">${crumbs
+          .map((c) =>
+            c.chave !== undefined
+              ? `<li><a href="${liga(p, c.chave)}">${esc(c.txt)}</a></li>`
+              : `<li>${esc(c.txt)}</li>`,
+          )
+          .join("")}</ul>`
+      : "";
+    return `
 <section class="page-head">
   <div class="container">
     ${migalhas}
@@ -305,29 +434,29 @@ function pageHead(p, { h1, eyebrow, intro, crumbs, acoes = true }) {
     ${
       acoes
         ? `<div class="hero-actions">
-      <a class="btn btn-primary" href="${r}contacto/">Pedir Cotação</a>
-      <a class="btn btn-ghost-light" href="${r}servicos/">Ver Serviços</a>
+      <a class="btn btn-primary" href="${liga(p, "contacto")}">${esc(T.botoes.cotacao)}</a>
+      <a class="btn btn-ghost-light" href="${liga(p, "servicos")}">${esc(T.botoes.verServicos)}</a>
     </div>`
         : ""
     }
   </div>
 </section>`;
-}
+  }
 
-/** Faixa de meios de pagamento aceites, logo abaixo do hero. */
-function paystrip() {
-  return `
+  /** Faixa de meios de pagamento aceites, logo abaixo do hero. */
+  function paystrip() {
+    return `
 <div class="paystrip">
   <div class="container">
-    <span class="paystrip__label">Pagamentos aceites</span>
+    <span class="paystrip__label">${esc(T.paystrip)}</span>
     <ul>${D.pagamentos.map((m) => `<li>${esc(m)}</li>`).join("")}</ul>
   </div>
 </div>`;
-}
+  }
 
-/** Os quatro números da agência, em cartões com contador animado. */
-function blocoEstatisticas(fundo = "section section--mist") {
-  return `
+  /** Os quatro números da agência, em cartões com contador animado. */
+  function blocoEstatisticas(fundo = "section section--mist") {
+    return `
 <section class="${fundo}">
   <div class="container">
     <div class="stats reveal">
@@ -342,13 +471,12 @@ function blocoEstatisticas(fundo = "section section--mist") {
     </div>
   </div>
 </section>`;
-}
+  }
 
-function blocoServicos(p, { eyebrow, titulo, intro, excluir, soDestaque, fundo = "section" }) {
-  const r = rel(p.dir);
-  let itens = D.servicos.filter((s) => s.slug !== excluir);
-  if (soDestaque) itens = itens.filter((s) => s.destaque);
-  return `
+  function blocoServicos(p, { eyebrow, titulo, intro, excluir, soDestaque, fundo = "section" }) {
+    let itens = D.servicos.filter((s) => s.slug !== excluir);
+    if (soDestaque) itens = itens.filter((s) => s.destaque);
+    return `
 <section class="${fundo}" id="servicos">
   <div class="container">
     <div class="section-head section-head--center">
@@ -359,27 +487,27 @@ function blocoServicos(p, { eyebrow, titulo, intro, excluir, soDestaque, fundo =
     <div class="grid grid-3 reveal">
       ${itens
         .map(
-          (s) => `<a class="card" href="${r}servicos/${s.slug}/">
+          (s) => `<a class="card" href="${liga(p, `servico:${chaveDe(s)}`)}">
         <span class="card__icon ${s.cor}">${ico(s.icone)}</span>
         <h3>${esc(s.titulo)}</h3>
         <p>${esc(s.curto)}</p>
-        <span class="link-arrow">Saber mais ${SETA}</span>
+        <span class="link-arrow">${esc(T.botoes.saberMais)} ${SETA}</span>
       </a>`,
         )
         .join("\n      ")}
     </div>
   </div>
 </section>`;
-}
+  }
 
-function blocoProcesso(fundo = "section section--lav") {
-  return `
+  function blocoProcesso(fundo = "section section--lav") {
+    return `
 <section class="${fundo}">
   <div class="container">
     <div class="section-head section-head--center">
-      <span class="eyebrow">O Nosso Processo</span>
-      <h2>Como Trabalhamos</h2>
-      <p>Um website bem desenvolvido não é apenas uma presença online — é uma ferramenta de vendas activa. Trabalhamos com estratégia, design e tecnologia para garantir que o seu site transmite credibilidade e converte visitantes em clientes.</p>
+      <span class="eyebrow">${esc(T.processo.eyebrow)}</span>
+      <h2>${esc(T.processo.titulo)}</h2>
+      <p>${esc(T.processo.intro)}</p>
     </div>
     <div class="steps reveal">
       ${D.processo
@@ -394,38 +522,37 @@ function blocoProcesso(fundo = "section section--lav") {
     </div>
   </div>
 </section>`;
-}
+  }
 
-function blocoLanders(p, actual, fundo = "section") {
-  const r = rel(p.dir);
-  const itens = D.landers.filter((l) => l.slug !== actual);
-  return `
+  function blocoLanders(p, actual, fundo = "section") {
+    const itens = D.landers.filter((l) => l.slug !== actual);
+    return `
 <section class="${fundo}">
   <div class="container">
     <div class="section-head section-head--center">
-      <span class="eyebrow">Websites Personalizados</span>
-      <h2>Explore os Nossos Modelos por Sector</h2>
-      <p>Escolha um segmento e descubra exemplos de websites desenvolvidos para diferentes áreas de negócio.</p>
+      <span class="eyebrow">${esc(T.sectores.eyebrow)}</span>
+      <h2>${esc(T.sectores.titulo)}</h2>
+      <p>${esc(T.sectores.intro)}</p>
     </div>
     <div class="grid grid-3 reveal">
       ${itens
         .map(
-          (l) => `<a class="card" href="${r}servicos/criacao-de-websites-mocambique/${l.slug}/">
+          (l) => `<a class="card" href="${liga(p, `sector:${chaveDe(l)}`)}">
         <h3>${esc(l.nav)}</h3>
         <p>${esc(l.curto)}</p>
-        <span class="link-arrow">Saber mais ${SETA}</span>
+        <span class="link-arrow">${esc(T.botoes.saberMais)} ${SETA}</span>
       </a>`,
         )
         .join("\n      ")}
     </div>
   </div>
 </section>`;
-}
+  }
 
-/** Lista de sectores/áreas em duas colunas, com visto. */
-function blocoLista(titulo, intro, itens, fundo = "section") {
-  if (!itens || !itens.length) return "";
-  return `
+  /** Lista de sectores/áreas em duas colunas, com visto. */
+  function blocoLista(titulo, intro, itens, fundo = "section") {
+    if (!itens || !itens.length) return "";
+    return `
 <section class="${fundo}">
   <div class="container">
     <div class="section-head">
@@ -439,18 +566,18 @@ function blocoLista(titulo, intro, itens, fundo = "section") {
     </ul>
   </div>
 </section>`;
-}
+  }
 
-/** Benefícios em cartões numerados. */
-function blocoBeneficios(titulo, intro, itens, fundo = "section section--mist") {
-  if (!itens || !itens.length) return "";
-  const cols = itens.length % 3 === 0 || itens.length > 4 ? "grid-3" : "grid-2";
-  return `
+  /** Benefícios em cartões numerados. */
+  function blocoBeneficios(titulo, intro, itens, fundo = "section section--mist") {
+    if (!itens || !itens.length) return "";
+    const cols = itens.length % 3 === 0 || itens.length > 4 ? "grid-3" : "grid-2";
+    return `
 <section class="${fundo}">
   <div class="container">
     <div class="section-head section-head--center">
-      <span class="eyebrow">Vantagens</span>
-      <h2>${esc(titulo || "O que está incluído")}</h2>
+      <span class="eyebrow">${esc(T.beneficios.eyebrow)}</span>
+      <h2>${esc(titulo || T.beneficios.tituloPadrao)}</h2>
       ${intro ? `<p>${esc(intro)}</p>` : ""}
     </div>
     <div class="grid ${cols} reveal">
@@ -466,16 +593,17 @@ function blocoBeneficios(titulo, intro, itens, fundo = "section section--mist") 
     </div>
   </div>
 </section>`;
-}
+  }
 
-function blocoPrecos(p, precos, fundo = "section") {
-  if (!precos) return "";
-  const r = rel(p.dir);
-  return `
+  function blocoPrecos(p, precos, fundo = "section") {
+    if (!precos) return "";
+    const meios = D.pagamentos.slice(0, -1).join(", ");
+    const ultimo = D.pagamentos[D.pagamentos.length - 1].toLowerCase();
+    return `
 <section class="${fundo}">
   <div class="container">
     <div class="section-head section-head--center">
-      <span class="eyebrow">Planos</span>
+      <span class="eyebrow">${esc(T.precos.eyebrow)}</span>
       <h2>${esc(precos.titulo)}</h2>
       <p>${esc(precos.intro)}</p>
     </div>
@@ -489,23 +617,23 @@ function blocoPrecos(p, precos, fundo = "section") {
         <ul>
           ${pl.itens.map((i) => `<li>${ico("check")}<span>${esc(i)}</span></li>`).join("\n          ")}
         </ul>
-        <a class="btn ${pl.destaque ? "btn-primary" : "btn-ghost"} btn-block" href="${r}contacto/">Contactar Agora</a>
+        <a class="btn ${pl.destaque ? "btn-primary" : "btn-ghost"} btn-block" href="${liga(p, "contacto")}">${esc(T.botoes.contactarAgora)}</a>
       </div>`,
         )
         .join("\n      ")}
     </div>
-    <p class="form-note" style="text-align:center;margin-top:1.5rem">Pagamento por ${D.pagamentos.slice(0, -1).join(", ")} ou ${D.pagamentos[D.pagamentos.length - 1].toLowerCase()}.</p>
+    <p class="form-note" style="text-align:center;margin-top:1.5rem">${esc(T.precos.nota(meios, ultimo))}</p>
   </div>
 </section>`;
-}
+  }
 
-function blocoFaq(itens, titulo = "Perguntas Frequentes", fundo = "section section--mist") {
-  if (!itens || !itens.length) return "";
-  return `
+  function blocoFaq(itens, titulo = T.faq.tituloPadrao, fundo = "section section--mist") {
+    if (!itens || !itens.length) return "";
+    return `
 <section class="${fundo}">
   <div class="container">
     <div class="section-head section-head--center">
-      <span class="eyebrow">FAQ</span>
+      <span class="eyebrow">${esc(T.faq.eyebrow)}</span>
       <h2>${esc(titulo)}</h2>
     </div>
     <div class="faq reveal">
@@ -520,38 +648,37 @@ function blocoFaq(itens, titulo = "Perguntas Frequentes", fundo = "section secti
     </div>
   </div>
 </section>`;
-}
+  }
 
-function blocoCta(p, titulo = "Vamos Trabalhar!", texto = "Conte-nos o que precisa. Respondemos no mesmo dia útil, com uma proposta clara e sem compromisso.") {
-  const r = rel(p.dir);
-  return `
+  function blocoCta(p, titulo = T.cta.tituloPadrao, texto = T.cta.textoPadrao) {
+    return `
 <section class="section">
   <div class="container">
     <div class="cta reveal">
       <div class="cta__inner">
         <div>
-          <span class="eyebrow eyebrow--light">Solicitar Orçamento</span>
+          <span class="eyebrow eyebrow--light">${esc(T.cta.eyebrow)}</span>
           <h2>${esc(titulo)}</h2>
           ${texto ? `<p>${esc(texto)}</p>` : ""}
         </div>
         <div class="cta__actions">
-          <a class="btn btn-primary btn-lg" href="${r}contacto/">Entrar em Contacto</a>
-          <a class="btn btn-ghost-light btn-lg" href="https://api.whatsapp.com/send?phone=${site.whatsapp}" target="_blank" rel="noopener">WhatsApp</a>
+          <a class="btn btn-primary btn-lg" href="${liga(p, "contacto")}">${esc(T.botoes.contacto)}</a>
+          <a class="btn btn-ghost-light btn-lg" href="https://api.whatsapp.com/send?phone=${site.whatsapp}" target="_blank" rel="noopener">${esc(T.botoes.whatsapp)}</a>
         </div>
       </div>
     </div>
   </div>
 </section>`;
-}
+  }
 
-function blocoParceiros(p, fundo = "section") {
-  const r = rel(p.dir);
-  return `
+  function blocoParceiros(p, fundo = "section") {
+    const r = rel(p.dir);
+    return `
 <section class="${fundo}">
   <div class="container">
     <div class="partners reveal">
-      <h2>Nossos Parceiros e Plataformas</h2>
-      <p>Trabalhamos sobre as plataformas que as suas campanhas e o seu website já usam.</p>
+      <h2>${esc(T.parceiros.titulo)}</h2>
+      <p>${esc(T.parceiros.intro)}</p>
       <ul>
         ${D.parceiros
           .map(
@@ -563,17 +690,17 @@ function blocoParceiros(p, fundo = "section") {
     </div>
   </div>
 </section>`;
-}
+  }
 
-function blocoArtigos(p, fundo = "section section--mist") {
-  const r = rel(p.dir);
-  return `
+  function blocoArtigos(p, fundo = "section section--mist") {
+    const r = rel(p.dir);
+    return `
 <section class="${fundo}">
   <div class="container">
     <div class="section-head section-head--center">
-      <span class="eyebrow">Blog</span>
-      <h2>Artigos &amp; Dicas</h2>
-      <p>Escrevemos sobre o que nos perguntam mais vezes — preços, prazos e o que muda de facto nos resultados.</p>
+      <span class="eyebrow">${esc(T.artigos.eyebrow)}</span>
+      <h2>${T.artigos.titulo}</h2>
+      <p>${esc(T.artigos.intro)}</p>
     </div>
     <div class="posts reveal">
       ${D.artigos
@@ -583,7 +710,7 @@ function blocoArtigos(p, fundo = "section section--mist") {
         <div class="post__body">
           <time datetime="${a.data}">${esc(a.dataLegivel)}</time>
           <h3>${esc(a.titulo)}</h3>
-          <span class="link-arrow">Ler artigo ${SETA}</span>
+          <span class="link-arrow">${esc(T.botoes.lerArtigo)} ${SETA}</span>
         </div>
       </a>`,
         )
@@ -591,124 +718,125 @@ function blocoArtigos(p, fundo = "section section--mist") {
     </div>
   </div>
 </section>`;
-}
+  }
 
-/** Artigo do blog que responde à dúvida daquele serviço. */
-function artigoDoServico(slug) {
-  const a = D.artigosPorServico[slug];
-  if (!a) return "";
-  return `
+  /** Artigo do blog que responde à dúvida daquele serviço. */
+  function artigoDoServico(slug) {
+    const a = D.artigosPorServico[slug];
+    if (!a) return "";
+    return `
 <section class="section">
   <div class="container">
     <a class="post-inline reveal" href="${a.url}">
       <div>
-        <span>Leitura relacionada</span>
+        <span>${esc(T.artigos.relacionado)}</span>
         <h3>${esc(a.titulo)}</h3>
       </div>
-      <span class="link-arrow">Ler artigo ${SETA}</span>
+      <span class="link-arrow">${esc(T.botoes.lerArtigo)} ${SETA}</span>
     </a>
   </div>
 </section>`;
-}
+  }
 
-/** Barra lateral das páginas de serviço: os outros serviços e um CTA. */
-function sidebar(p, slugActual) {
-  const r = rel(p.dir);
-  return `
+  /** Barra lateral das páginas de serviço: os outros serviços e um CTA. */
+  function sidebar(p, chaveActual) {
+    return `
 <aside class="sidebar">
   <div class="sidebar__box">
-    <h3>Todos os serviços</h3>
+    <h3>${esc(T.sidebar.titulo)}</h3>
     <ul>
       ${D.servicos
         .map(
           (s) =>
-            `<li><a href="${r}servicos/${s.slug}/"${s.slug === slugActual ? ' aria-current="page"' : ""}>${esc(s.nav)}</a></li>`,
+            `<li><a href="${liga(p, `servico:${chaveDe(s)}`)}"${chaveDe(s) === chaveActual ? ' aria-current="page"' : ""}>${esc(s.nav)}</a></li>`,
         )
         .join("\n      ")}
     </ul>
   </div>
   <div class="sidebar__box sidebar__cta">
-    <h3>Precisa de um orçamento?</h3>
-    <p>Diga-nos o que precisa e respondemos no mesmo dia útil.</p>
-    <a class="btn btn-primary btn-block" href="${r}contacto/">Pedir Cotação</a>
+    <h3>${esc(T.sidebar.ctaTitulo)}</h3>
+    <p>${esc(T.sidebar.ctaTexto)}</p>
+    <a class="btn btn-primary btn-block" href="${liga(p, "contacto")}">${esc(T.botoes.cotacao)}</a>
   </div>
 </aside>`;
-}
+  }
 
-/* --- JSON-LD ------------------------------------------------------------ */
-const orgLd = {
-  "@context": "https://schema.org",
-  "@type": "ProfessionalService",
-  name: site.nome,
-  description: site.descricao,
-  url: site.url,
-  email: site.email,
-  telephone: site.telefone,
-  image: `${site.url}/assets/img/icone.png`,
-  address: {
-    "@type": "PostalAddress",
-    streetAddress: site.morada,
-    addressLocality: site.cidade,
-    addressCountry: "MZ",
-  },
-  areaServed: { "@type": "Country", name: "Moçambique" },
-  sameAs: [site.instagram],
-};
-
-const faqLd = (itens) => ({
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  mainEntity: itens.map(([q, a]) => ({
-    "@type": "Question",
-    name: q,
-    acceptedAnswer: { "@type": "Answer", text: a },
-  })),
-});
-
-const servicoLd = (s) => ({
-  "@context": "https://schema.org",
-  "@type": "Service",
-  name: s.h1,
-  description: s.metaDesc,
-  serviceType: s.titulo,
-  provider: { "@type": "Organization", name: site.nome, url: site.url },
-  areaServed: { "@type": "Country", name: "Moçambique" },
-});
-
-/* --- Páginas ------------------------------------------------------------ */
-const paginas = [];
-
-/* Home ------------------------------------------------------------------- */
-{
-  const p = {
-    dir: "",
-    metaTitulo: "Agência360 — Criação de Websites e Marketing Digital em Moçambique",
-    metaDesc:
-      "Criação de websites em Moçambique, desenvolvimento web e lojas online. A Agência360 oferece marketing digital, gestão de redes sociais, branding e criação de logotipos para empresas.",
-    jsonLd: [orgLd, faqLd(D.faqInicial)],
+  /* --- JSON-LD ---------------------------------------------------------- */
+  const orgLd = {
+    "@context": "https://schema.org",
+    "@type": "ProfessionalService",
+    name: site.nome,
+    description: site.descricao,
+    url: site.url,
+    email: site.email,
+    telephone: site.telefone,
+    image: `${site.url}/assets/img/icone.png`,
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: site.morada,
+      addressLocality: site.cidade,
+      addressCountry: "MZ",
+    },
+    areaServed: { "@type": "Country", name: site.pais },
+    sameAs: [site.instagram],
   };
 
-  const destaques = D.servicos.filter((s) => s.destaque);
+  const faqLd = (itens) => ({
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: itens.map(([q, a]) => ({
+      "@type": "Question",
+      name: q,
+      acceptedAnswer: { "@type": "Answer", text: a },
+    })),
+  });
 
-  const html = `${head(p)}${header(p)}
+  const servicoLd = (s) => ({
+    "@context": "https://schema.org",
+    "@type": "Service",
+    name: s.h1,
+    description: s.metaDesc,
+    serviceType: s.titulo,
+    provider: { "@type": "Organization", name: site.nome, url: site.url },
+    areaServed: { "@type": "Country", name: site.pais },
+  });
+
+  /* --- Páginas ---------------------------------------------------------- */
+  const paginas = [];
+  const crumbHome = { txt: T.nav.home, chave: "home" };
+
+  /* Home ----------------------------------------------------------------- */
+  {
+    const p = {
+      chave: "home",
+      dir: R.home,
+      metaTitulo: T.home.metaTitulo,
+      metaDesc: T.home.metaDesc,
+      jsonLd: [orgLd, faqLd(D.faqInicial)],
+    };
+    const r = rel(p.dir);
+
+    const destaques = D.servicos.filter((s) => s.destaque);
+
+    const html = `${head(p)}${header(p)}
 
 <section class="hero">
   <div class="container">
     <div class="hero-grid">
       <div>
-        <span class="badge"><span class="dot"></span>Agência digital em Maputo</span>
-        <h1>Agência Digital Mais <em>Premiada</em> de Moçambique</h1>
-        <p class="hero-sub">Como uma das principais agências de marketing digital de Moçambique, catapultamos a presença da sua empresa para a estratosfera.</p>
+        <span class="badge"><span class="dot"></span>${esc(T.home.badge)}</span>
+        <h1>${esc(T.home.h1[0])}<em>${esc(T.home.h1[1])}</em>${esc(T.home.h1[2])}</h1>
+        <p class="hero-sub">${esc(T.home.sub)}</p>
         <div class="hero-actions">
-          <a class="btn btn-primary btn-lg" href="contacto/">Entrar em Contacto</a>
-          <a class="btn btn-ghost-light btn-lg" href="servicos/">Ver Serviços</a>
+          <a class="btn btn-primary btn-lg" href="${liga(p, "contacto")}">${esc(T.botoes.contacto)}</a>
+          <a class="btn btn-ghost-light btn-lg" href="${liga(p, "servicos")}">${esc(T.botoes.verServicos)}</a>
         </div>
       </div>
 
       <div class="hero-card">
         <div class="hero-card__head">
-          <span>O que fazemos</span>
-          <span class="status-pill"><i></i>Disponível</span>
+          <span>${esc(T.home.cartaoTitulo)}</span>
+          <span class="status-pill"><i></i>${esc(T.home.cartaoEstado)}</span>
         </div>
         <ul>
           ${destaques
@@ -726,84 +854,63 @@ ${blocoEstatisticas()}
   <div class="container">
     <div class="about-grid">
       <div class="about-media reveal">
-        <img src="assets/img/sobre.jpg" alt="Equipa da Agência360 a trabalhar num projecto digital" width="800" height="600" loading="lazy">
+        <img src="${r}assets/img/sobre.jpg" alt="${esc(T.home.sobreAlt)}" width="800" height="600" loading="lazy">
         <div class="about-media__badge">
-          <strong>360°</strong>
-          <span>Serviço completo</span>
+          <strong>${esc(T.home.sobreBadgeValor)}</strong>
+          <span>${esc(T.home.sobreBadgeTexto)}</span>
         </div>
       </div>
       <div class="reveal">
-        <span class="eyebrow">Sobre Nós</span>
-        <h2>Impulsionamos o Seu Crescimento Digital</h2>
+        <span class="eyebrow">${esc(T.home.sobreEyebrow)}</span>
+        <h2>${esc(T.home.sobreTitulo)}</h2>
         <div class="prose">
-          <p>Ajudamos empresas a crescer através de estratégias digitais orientadas para resultados. Combinamos criatividade, tecnologia e marketing para desenvolver websites, marcas e campanhas que aumentam a visibilidade, atraem clientes e impulsionam o crescimento dos negócios.</p>
-          <p>Trabalhamos lado a lado com empresas de todas as dimensões, oferecendo soluções personalizadas em desenvolvimento web, marketing digital, SEO, branding e gestão de redes sociais.</p>
+          ${T.home.sobreParagrafos.map((t) => `<p>${esc(t)}</p>`).join("\n          ")}
         </div>
         <ul class="checklist">
-          <li>${ico("check-circle")}<span>Websites entregues em 5 a 15 dias úteis</span></li>
-          <li>${ico("check-circle")}<span>Domínio, alojamento e e-mail configurados por nós</span></li>
-          <li>${ico("check-circle")}<span>Pagamento por M-Pesa, e-Mola, mKesh ou transferência</span></li>
+          ${T.home.sobreChecklist
+            .map((i) => `<li>${ico("check-circle")}<span>${esc(i)}</span></li>`)
+            .join("\n          ")}
         </ul>
-        <a class="btn btn-ghost" href="sobre-nos/">Ver Mais</a>
+        <a class="btn btn-ghost" href="${liga(p, "sobre")}">${esc(T.botoes.verMais)}</a>
       </div>
     </div>
   </div>
 </section>
 
 ${blocoServicos(p, {
-  eyebrow: "Serviços",
-  titulo: "Nossos Serviços",
+  eyebrow: T.home.servicosEyebrow,
+  titulo: T.home.servicosTitulo,
   soDestaque: true,
   fundo: "section section--mist",
-  intro:
-    "Precisamos ver o Marketing Digital como uma ferramenta essencial para o crescimento de empresas de todos os tamanhos, permitindo que qualquer negócio alcance um público global com apenas um clique.",
+  intro: T.home.servicosIntro,
 })}
 ${blocoProcesso()}
 ${blocoParceiros(p)}
 ${blocoArtigos(p)}
-${blocoFaq(D.faqInicial, "Perguntas Frequentes (FAQ)", "section")}
+${blocoFaq(D.faqInicial, T.home.faqTitulo, "section")}
 ${blocoCta(p)}
 ${footer(p)}`;
 
-  paginas.push({ dir: "", html });
-}
+    paginas.push({ dir: p.dir, html });
+  }
 
-/* Sobre Nós -------------------------------------------------------------- */
-{
-  const p = {
-    dir: "sobre-nos",
-    metaTitulo: "Sobre Nós | Agência360",
-    metaDesc:
-      "Conheça a Agência360: uma equipa de profissionais dedicados a criar soluções digitais eficazes para empresas em Moçambique.",
-    jsonLd: orgLd,
-  };
+  /* Sobre Nós ------------------------------------------------------------ */
+  {
+    const p = {
+      chave: "sobre",
+      dir: R.sobre,
+      metaTitulo: T.sobre.metaTitulo,
+      metaDesc: T.sobre.metaDesc,
+      jsonLd: orgLd,
+    };
+    const r = rel(p.dir);
 
-  const valores = [
-    [
-      "Qualidade",
-      "Cada projecto é desenvolvido com rigor e atenção ao detalhe, do primeiro esboço até ao lançamento.",
-    ],
-    [
-      "Transparência",
-      "Prazos, preços e âmbito ficam escritos antes de começar. Sem surpresas a meio do trabalho.",
-    ],
-    [
-      "Compromisso",
-      "Acompanhamos o projecto depois de entregue. Um website que ninguém mantém deixa de dar resultado.",
-    ],
-    [
-      "Inovação",
-      "Melhoria contínua: revemos o que fazemos à medida que as ferramentas e o mercado mudam.",
-    ],
-  ];
-
-  const html = `${head(p)}${header(p)}
+    const html = `${head(p)}${header(p)}
 ${pageHead(p, {
-  h1: "Impulsionamos o Seu Crescimento Digital",
-  eyebrow: "Sobre Nós",
-  intro:
-    "Ajudamos empresas a crescer através de estratégias digitais orientadas para resultados.",
-  crumbs: [{ txt: "Home", href: "" }, { txt: "Sobre Nós" }],
+  h1: T.sobre.h1,
+  eyebrow: T.sobre.eyebrow,
+  intro: T.sobre.intro,
+  crumbs: [crumbHome, { txt: T.nav.sobre }],
 })}
 ${blocoEstatisticas()}
 
@@ -811,32 +918,27 @@ ${blocoEstatisticas()}
   <div class="container">
     <div class="about-grid">
       <div class="about-media reveal">
-        <img src="../assets/img/sobre.jpg" alt="Equipa da Agência360" width="800" height="600" loading="lazy">
+        <img src="${r}assets/img/sobre.jpg" alt="${esc(T.sobre.imagemAlt)}" width="800" height="600" loading="lazy">
       </div>
       <div class="reveal">
-        <span class="eyebrow">Ideias</span>
-        <h2>Damos vida às suas ideias</h2>
+        <span class="eyebrow">${esc(T.sobre.ideiasEyebrow)}</span>
+        <h2>${esc(T.sobre.ideiasTitulo)}</h2>
         <div class="prose">
-          <p>Transformamos ideias em soluções digitais reais, combinando criatividade, estratégia e tecnologia. Desenvolvemos projectos com foco em resultados, inovação e qualidade, garantindo uma execução cuidada em cada etapa.</p>
-          <p>O nosso objectivo é ajudar a sua empresa a crescer, melhorar a sua presença digital e alcançar melhores resultados através de soluções eficientes e bem estruturadas.</p>
+          ${T.sobre.ideiasParagrafos.map((t) => `<p>${esc(t)}</p>`).join("\n          ")}
         </div>
       </div>
     </div>
   </div>
 </section>
 
-${blocoBeneficios(
-  "Os Nossos Valores",
-  "A nossa abordagem assenta em princípios sólidos de qualidade, transparência e compromisso com os resultados. Acreditamos em relações de confiança com os nossos clientes, baseadas na comunicação clara, na responsabilidade e na entrega consistente de soluções eficazes.",
-  valores,
-)}
+${blocoBeneficios(T.sobre.valoresTitulo, T.sobre.valoresIntro, T.sobre.valores)}
 
 <section class="section">
   <div class="container">
     <div class="section-head section-head--center">
-      <span class="eyebrow">Equipa</span>
-      <h2>Conheça a Nossa Equipa</h2>
-      <p>A nossa equipa é composta por profissionais dedicados, criativos e focados em resultados. Trabalhamos de forma colaborativa para desenvolver soluções digitais eficazes, garantindo qualidade, inovação e atenção ao detalhe em cada projecto.</p>
+      <span class="eyebrow">${esc(T.sobre.equipaEyebrow)}</span>
+      <h2>${esc(T.sobre.equipaTitulo)}</h2>
+      <p>${esc(T.sobre.equipaIntro)}</p>
     </div>
     <div class="people reveal">
       ${D.equipa
@@ -860,67 +962,65 @@ ${blocoBeneficios(
 </section>
 
 ${blocoServicos(p, {
-  eyebrow: "Serviços",
-  titulo: "O que fazemos",
-  intro: "Soluções digitais completas para empresas de todas as dimensões.",
+  eyebrow: T.sobre.servicosEyebrow,
+  titulo: T.sobre.servicosTitulo,
+  intro: T.sobre.servicosIntro,
   fundo: "section section--mist",
 })}
 ${blocoCta(p)}
 ${footer(p)}`;
 
-  paginas.push({ dir: "sobre-nos", html });
-}
+    paginas.push({ dir: p.dir, html });
+  }
 
-/* Serviços (hub) --------------------------------------------------------- */
-{
-  const p = {
-    dir: "servicos",
-    metaTitulo: "Serviços | Agência360",
-    metaDesc:
-      "Soluções digitais completas para ajudar empresas a crescer, fortalecer marcas e alcançar mais clientes online. Websites, lojas online, branding, redes sociais e mais.",
-    jsonLd: orgLd,
-  };
+  /* Serviços (hub) ------------------------------------------------------- */
+  {
+    const p = {
+      chave: "servicos",
+      dir: R.servicos,
+      metaTitulo: T.servicosHub.metaTitulo,
+      metaDesc: T.servicosHub.metaDesc,
+      jsonLd: orgLd,
+    };
 
-  const html = `${head(p)}${header(p)}
+    const html = `${head(p)}${header(p)}
 ${pageHead(p, {
-  h1: "Soluções Digitais Completas",
-  eyebrow: "Nossos Serviços",
-  intro:
-    "Soluções digitais completas para ajudar empresas a crescer, fortalecer marcas e alcançar mais clientes online.",
-  crumbs: [{ txt: "Home", href: "" }, { txt: "Serviços" }],
+  h1: T.servicosHub.h1,
+  eyebrow: T.servicosHub.eyebrow,
+  intro: T.servicosHub.intro,
+  crumbs: [crumbHome, { txt: T.nav.servicos }],
 })}
 ${blocoServicos(p, {
-  eyebrow: "Serviços",
-  titulo: "O que fazemos",
-  intro:
-    "Precisamos ver o Marketing Digital como uma ferramenta essencial para o crescimento de empresas de todos os tamanhos, permitindo que qualquer negócio alcance um público global com apenas um clique.",
+  eyebrow: T.servicosHub.blocoEyebrow,
+  titulo: T.servicosHub.blocoTitulo,
+  intro: T.servicosHub.blocoIntro,
 })}
 ${blocoProcesso()}
 ${blocoLanders(p, null)}
 ${blocoCta(p)}
 ${footer(p)}`;
 
-  paginas.push({ dir: "servicos", html });
-}
+    paginas.push({ dir: p.dir, html });
+  }
 
-/* Páginas de serviço ----------------------------------------------------- */
-D.servicos.forEach((s) => {
-  const p = {
-    dir: `servicos/${s.slug}`,
-    metaTitulo: s.metaTitulo,
-    metaDesc: s.metaDesc,
-    jsonLd: [servicoLd(s), faqLd(s.faq)],
-  };
-  const r = rel(p.dir);
+  /* Páginas de serviço --------------------------------------------------- */
+  D.servicos.forEach((s) => {
+    const p = {
+      chave: `servico:${chaveDe(s)}`,
+      dir: R[`servico:${chaveDe(s)}`],
+      metaTitulo: s.metaTitulo,
+      metaDesc: s.metaDesc,
+      jsonLd: [servicoLd(s), faqLd(s.faq)],
+    };
 
-  const html = `${head(p)}${header(p)}
+    const html = `${head(p)}${header(p)}
 ${pageHead(p, {
   h1: s.h1,
   eyebrow: s.subtitulo,
   intro: s.curto,
   crumbs: [
-    { txt: "Home", href: "" },
-    { txt: "Serviços", href: "servicos/" },
+    crumbHome,
+    { txt: T.nav.servicos, chave: "servicos" },
     { txt: s.titulo },
   ],
 })}
@@ -930,18 +1030,18 @@ ${pageHead(p, {
     <div class="service-grid">
       <div>
         <div class="prose reveal">
-          <span class="eyebrow">Visão geral</span>
+          <span class="eyebrow">${esc(T.visaoGeral)}</span>
           <h2>${esc(s.subtitulo)}</h2>
           ${s.intro.map((t) => `<p>${esc(t)}</p>`).join("\n          ")}
           <h2>${esc(s.porqueTitulo)}</h2>
           ${s.porque.map((t) => `<p>${esc(t)}</p>`).join("\n          ")}
         </div>
         <div class="hero-actions" style="margin-top:2rem">
-          <a class="btn btn-primary" href="${r}contacto/">Solicitar Cotação</a>
-          <a class="btn btn-ghost" href="https://api.whatsapp.com/send?phone=${site.whatsapp}" target="_blank" rel="noopener">Falar no WhatsApp</a>
+          <a class="btn btn-primary" href="${liga(p, "contacto")}">${esc(T.botoes.solicitarCotacao)}</a>
+          <a class="btn btn-ghost" href="https://api.whatsapp.com/send?phone=${site.whatsapp}" target="_blank" rel="noopener">${esc(T.botoes.falarWhatsapp)}</a>
         </div>
       </div>
-      ${sidebar(p, s.slug)}
+      ${sidebar(p, chaveDe(s))}
     </div>
   </div>
 </section>
@@ -956,33 +1056,36 @@ ${blocoFaq(s.faq)}
 ${blocoCta(p)}
 ${footer(p)}`;
 
-  paginas.push({ dir: p.dir, html });
-});
+    paginas.push({ dir: p.dir, html });
+  });
 
-/* Páginas por sector ----------------------------------------------------- */
-D.landers.forEach((l) => {
-  const p = {
-    dir: `servicos/criacao-de-websites-mocambique/${l.slug}`,
-    metaTitulo: l.metaTitulo,
-    metaDesc: l.metaDesc,
-    jsonLd: [
-      servicoLd({ h1: l.h1, metaDesc: l.metaDesc, titulo: l.nav }),
-      faqLd(l.faq),
-    ],
-  };
-  const r = rel(p.dir);
+  /* Páginas por sector --------------------------------------------------- */
+  D.landers.forEach((l) => {
+    const p = {
+      chave: `sector:${chaveDe(l)}`,
+      dir: R[`sector:${chaveDe(l)}`],
+      metaTitulo: l.metaTitulo,
+      metaDesc: l.metaDesc,
+      jsonLd: [
+        servicoLd({ h1: l.h1, metaDesc: l.metaDesc, titulo: l.nav }),
+        faqLd(l.faq),
+      ],
+    };
+    const websites = D.servicos.find(
+      (s) => chaveDe(s) === "criacao-de-websites-mocambique",
+    );
 
-  const html = `${head(p)}${header(p)}
+    const html = `${head(p)}${header(p)}
 ${pageHead(p, {
   h1: l.h1,
   eyebrow: l.kicker,
   intro: l.curto,
   crumbs: [
-    { txt: "Home", href: "" },
-    { txt: "Serviços", href: "servicos/" },
+    crumbHome,
+    { txt: T.nav.servicos, chave: "servicos" },
     {
-      txt: "Criação de Websites",
-      href: "servicos/criacao-de-websites-mocambique/",
+      txt: T.rodape.websites,
+      chave: "servico:criacao-de-websites-mocambique",
     },
     { txt: l.nav },
   ],
@@ -998,43 +1101,42 @@ ${pageHead(p, {
           ${l.porque.map((t) => `<p>${esc(t)}</p>`).join("\n          ")}
         </div>
         <div class="hero-actions" style="margin-top:2rem">
-          <a class="btn btn-primary" href="${r}contacto/">Solicitar Cotação</a>
-          <a class="btn btn-ghost" href="https://api.whatsapp.com/send?phone=${site.whatsapp}" target="_blank" rel="noopener">Falar no WhatsApp</a>
+          <a class="btn btn-primary" href="${liga(p, "contacto")}">${esc(T.botoes.solicitarCotacao)}</a>
+          <a class="btn btn-ghost" href="https://api.whatsapp.com/send?phone=${site.whatsapp}" target="_blank" rel="noopener">${esc(T.botoes.falarWhatsapp)}</a>
         </div>
       </div>
-      ${sidebar(p, "criacao-de-websites-mocambique")}
+      ${sidebar(p, chaveDe(websites))}
     </div>
   </div>
 </section>
 
-${l.beneficios ? blocoBeneficios("Porquê connosco", "", l.beneficios) : ""}
+${l.beneficios ? blocoBeneficios(T.beneficios.porqueConnosco, "", l.beneficios) : ""}
 ${blocoLista(l.listaTitulo, "", l.lista, "section")}
 ${blocoProcesso()}
 ${blocoLanders(p, l.slug, "section section--mist")}
-${blocoFaq(l.faq, "Perguntas Frequentes", "section")}
+${blocoFaq(l.faq, T.faq.tituloPadrao, "section")}
 ${blocoCta(p)}
 ${footer(p)}`;
 
-  paginas.push({ dir: p.dir, html });
-});
+    paginas.push({ dir: p.dir, html });
+  });
 
-/* Portfólio -------------------------------------------------------------- */
-{
-  const p = {
-    dir: "portfolio",
-    metaTitulo: "Portfólio | Agência360",
-    metaDesc:
-      "Cada projecto representa a combinação de estratégia, criatividade e tecnologia para responder às necessidades únicas dos nossos clientes.",
-    jsonLd: orgLd,
-  };
+  /* Portfólio ------------------------------------------------------------ */
+  {
+    const p = {
+      chave: "portfolio",
+      dir: R.portfolio,
+      metaTitulo: T.portfolio.metaTitulo,
+      metaDesc: T.portfolio.metaDesc,
+      jsonLd: orgLd,
+    };
 
-  const html = `${head(p)}${header(p)}
+    const html = `${head(p)}${header(p)}
 ${pageHead(p, {
-  h1: "Soluções Desenvolvidas por Nós",
-  eyebrow: "Nossos Trabalhos",
-  intro:
-    "Cada projecto representa a combinação de estratégia, criatividade e tecnologia para responder às necessidades únicas dos nossos clientes.",
-  crumbs: [{ txt: "Home", href: "" }, { txt: "Portfólio" }],
+  h1: T.portfolio.h1,
+  eyebrow: T.portfolio.eyebrow,
+  intro: T.portfolio.intro,
+  crumbs: [crumbHome, { txt: T.nav.portfolio }],
 })}
 
 <section class="section">
@@ -1043,14 +1145,14 @@ ${pageHead(p, {
          os projectos reais entrarem. Ver o array "portfolio" em data.js. -->
     <p class="notice">
       ${ico("exclamation-triangle")}
-      <span><strong>Marcadores por substituir.</strong> A página de portfólio do site original está vazia — não há trabalhos publicados. Estes seis cartões existem só para a grelha ter forma. Substitua-os pelos projectos reais em <code>build/data.js</code> (array <code>portfolio</code>) e volte a gerar o site.</span>
+      <span>${T.portfolio.aviso}</span>
     </p>
 
     <div class="works reveal">
       ${D.portfolio
         .map(
           (w) => `<article class="work">
-        <div class="work__thumb">Imagem por colocar</div>
+        <div class="work__thumb">${esc(T.portfolio.imagemPorColocar)}</div>
         <div class="work__body">
           <span class="work__tag">${esc(w.categoria)}</span>
           <h3>${esc(w.titulo)}</h3>
@@ -1062,29 +1164,29 @@ ${pageHead(p, {
   </div>
 </section>
 
-${blocoCta(p, "Vamos Trabalhar!", "O seu projecto pode ser o próximo desta lista.")}
+${blocoCta(p, T.cta.tituloPadrao, T.portfolio.ctaTexto)}
 ${footer(p)}`;
 
-  paginas.push({ dir: "portfolio", html });
-}
+    paginas.push({ dir: p.dir, html });
+  }
 
-/* Contacto --------------------------------------------------------------- */
-{
-  const p = {
-    dir: "contacto",
-    metaTitulo: "Contacto | Agência360",
-    metaDesc:
-      "Tem um projecto em mente? Fale connosco e descubra como podemos ajudar a sua empresa com soluções digitais personalizadas.",
-    jsonLd: orgLd,
-  };
+  /* Contacto ------------------------------------------------------------- */
+  {
+    const p = {
+      chave: "contacto",
+      dir: R.contacto,
+      metaTitulo: T.contacto.metaTitulo,
+      metaDesc: T.contacto.metaDesc,
+      jsonLd: orgLd,
+    };
+    const F = T.contacto.form;
 
-  const html = `${head(p)}${header(p)}
+    const html = `${head(p)}${header(p)}
 ${pageHead(p, {
-  h1: "Entre em Contacto Connosco",
-  eyebrow: "Contacto",
-  intro:
-    "Tem um projecto em mente? Fale connosco e descubra como podemos ajudar a sua empresa com soluções digitais personalizadas.",
-  crumbs: [{ txt: "Home", href: "" }, { txt: "Contacto" }],
+  h1: T.contacto.h1,
+  eyebrow: T.contacto.eyebrow,
+  intro: T.contacto.intro,
+  crumbs: [crumbHome, { txt: T.nav.contacto }],
   acoes: false,
 })}
 
@@ -1092,18 +1194,18 @@ ${pageHead(p, {
   <div class="container">
     <div class="contact-grid">
       <div class="reveal">
-        <span class="eyebrow">Vamos conversar</span>
-        <h2>Diga-nos o que precisa</h2>
+        <span class="eyebrow">${esc(T.contacto.conversaEyebrow)}</span>
+        <h2>${esc(T.contacto.conversaTitulo)}</h2>
         <div class="prose">
-          <p>Estamos prontos para ouvir as suas ideias e transformar o seu projecto em resultados reais. Trabalhamos com foco em soluções digitais eficientes, comunicação clara e acompanhamento próximo em todas as fases do processo.</p>
+          <p>${esc(T.contacto.conversaTexto)}</p>
         </div>
 
         <div class="contact-card" style="margin-top:2rem">
           <ul>
-            <li><span>${ico("envelope")}</span><span><strong>E-mail</strong><a href="mailto:${site.email}">${esc(site.email)}</a></span></li>
-            <li><span>${ico("phone-alt")}</span><span><strong>Telefone</strong><a href="tel:${site.telefoneHref}">${esc(site.telefone)}</a> · ${esc(site.telefoneAlt)}</span></li>
-            <li><span>${ico("map-marker-alt")}</span><span><strong>Escritório</strong>${esc(site.morada)}, ${esc(site.cidade)}</span></li>
-            <li><span>${RELOGIO}</span><span><strong>Horário</strong>Segunda a Sexta, 8h–17h</span></li>
+            <li><span>${ico("envelope")}</span><span><strong>${esc(T.contacto.cartao.email)}</strong><a href="mailto:${site.email}">${esc(site.email)}</a></span></li>
+            <li><span>${ico("phone-alt")}</span><span><strong>${esc(T.contacto.cartao.telefone)}</strong><a href="tel:${site.telefoneHref}">${esc(site.telefone)}</a> · ${esc(site.telefoneAlt)}</span></li>
+            <li><span>${ico("map-marker-alt")}</span><span><strong>${esc(T.contacto.cartao.escritorio)}</strong>${esc(site.morada)}, ${esc(site.cidade)}</span></li>
+            <li><span>${RELOGIO}</span><span><strong>${esc(T.contacto.cartao.horario)}</strong>${esc(T.horario)}</span></li>
           </ul>
         </div>
       </div>
@@ -1112,62 +1214,63 @@ ${pageHead(p, {
         <form class="form" id="form-contacto" data-wa="${site.whatsapp}" novalidate>
           <div class="form-row">
             <div class="field">
-              <label for="f-nome">Nome *</label>
-              <input id="f-nome" type="text" name="nome" required autocomplete="name" placeholder="O seu nome">
+              <label for="f-nome">${esc(F.nome)}</label>
+              <input id="f-nome" type="text" name="nome" required autocomplete="name" placeholder="${esc(F.nomePh)}">
             </div>
             <div class="field">
-              <label for="f-empresa">Empresa</label>
-              <input id="f-empresa" type="text" name="empresa" autocomplete="organization" placeholder="Nome da empresa">
+              <label for="f-empresa">${esc(F.empresa)}</label>
+              <input id="f-empresa" type="text" name="empresa" autocomplete="organization" placeholder="${esc(F.empresaPh)}">
             </div>
           </div>
           <div class="form-row">
             <div class="field">
-              <label for="f-email">E-mail *</label>
-              <input id="f-email" type="email" name="email" required autocomplete="email" placeholder="nome@empresa.co.mz">
+              <label for="f-email">${esc(F.email)}</label>
+              <input id="f-email" type="email" name="email" required autocomplete="email" placeholder="${esc(F.emailPh)}">
             </div>
             <div class="field">
-              <label for="f-telefone">Telefone</label>
-              <input id="f-telefone" type="tel" name="telefone" autocomplete="tel" placeholder="+258 ...">
+              <label for="f-telefone">${esc(F.telefone)}</label>
+              <input id="f-telefone" type="tel" name="telefone" autocomplete="tel" placeholder="${esc(F.telefonePh)}">
             </div>
           </div>
           <div class="field">
-            <label for="f-servico">Serviço</label>
+            <label for="f-servico">${esc(F.servico)}</label>
             <select id="f-servico" name="servico">
-              <option value="">Seleccionar…</option>
+              <option value="">${esc(F.seleccionar)}</option>
               ${D.servicos.map((s) => `<option>${esc(s.titulo)}</option>`).join("\n              ")}
-              <option>Outro</option>
+              <option>${esc(F.outro)}</option>
             </select>
           </div>
           <div class="field">
-            <label for="f-mensagem">Mensagem *</label>
-            <textarea id="f-mensagem" name="mensagem" required rows="5" placeholder="Conte-nos o essencial: objectivo, prazo e orçamento previsto."></textarea>
+            <label for="f-mensagem">${esc(F.mensagem)}</label>
+            <textarea id="f-mensagem" name="mensagem" required rows="5" placeholder="${esc(F.mensagemPh)}"></textarea>
           </div>
-          <button class="btn btn-primary btn-lg" type="submit">Enviar Mensagem</button>
-          <p class="form-note" id="form-nota" aria-live="polite">O formulário abre o WhatsApp com o pedido já escrito — sem servidor pelo meio, nenhum contacto se perde.</p>
+          <button class="btn btn-primary btn-lg" type="submit">${esc(F.enviar)}</button>
+          <p class="form-note" id="form-nota" aria-live="polite">${esc(F.nota)}</p>
         </form>
       </div>
     </div>
   </div>
 </section>
 
-${blocoFaq(D.faqInicial.slice(0, 6), "Perguntas Frequentes")}
+${blocoFaq(D.faqInicial.slice(0, 6), T.faq.tituloPadrao)}
 ${footer(p)}`;
 
-  paginas.push({ dir: "contacto", html });
-}
+    paginas.push({ dir: p.dir, html });
+  }
 
-/* Páginas legais --------------------------------------------------------- */
-D.legais.forEach((l) => {
-  const p = {
-    dir: l.slug,
-    metaTitulo: `${l.titulo} | Agência360`,
-    metaDesc: l.metaDesc,
-  };
+  /* Páginas legais ------------------------------------------------------- */
+  D.legais.forEach((l) => {
+    const p = {
+      chave: `legal:${chaveDe(l)}`,
+      dir: R[`legal:${chaveDe(l)}`],
+      metaTitulo: T.legalMetaTitulo(l.titulo, site.nome),
+      metaDesc: l.metaDesc,
+    };
 
-  const html = `${head(p)}${header(p)}
+    const html = `${head(p)}${header(p)}
 ${pageHead(p, {
   h1: l.titulo,
-  crumbs: [{ txt: "Home", href: "" }, { txt: l.titulo }],
+  crumbs: [crumbHome, { txt: l.titulo }],
   acoes: false,
 })}
 
@@ -1186,28 +1289,58 @@ ${pageHead(p, {
 
 ${footer(p)}`;
 
-  paginas.push({ dir: l.slug, html });
-});
+    paginas.push({ dir: p.dir, html });
+  });
+
+  return paginas;
+}
 
 /* --- Escrita ------------------------------------------------------------ */
-let n = 0;
-paginas.forEach((pg) => {
-  const destino = path.join(RAIZ, pg.dir);
-  fs.mkdirSync(destino, { recursive: true });
-  // Limpa linhas em branco a mais deixadas pelos blocos condicionais
-  const html = pg.html.replace(/\n{3,}/g, "\n\n");
-  fs.writeFileSync(path.join(destino, "index.html"), html, "utf8");
-  n++;
-  console.log(`  ${pg.dir === "" ? "/" : "/" + pg.dir + "/"}`);
+const todas = [];
+IDIOMAS.forEach((L, i) => {
+  const paginas = gerar(i);
+  console.log(`\n${L.textos.rotulo} (${L.textos.codigo}):`);
+  paginas.forEach((pg) => {
+    const destino = path.join(RAIZ, pg.dir);
+    fs.mkdirSync(destino, { recursive: true });
+    // Limpa linhas em branco a mais deixadas pelos blocos condicionais
+    const html = pg.html.replace(/\n{3,}/g, "\n\n");
+    fs.writeFileSync(path.join(destino, "index.html"), html, "utf8");
+    console.log(`  ${pg.dir === "" ? "/" : "/" + pg.dir + "/"}`);
+  });
+  todas.push(...paginas);
 });
 
-/* --- robots.txt e sitemap.xml ------------------------------------------ */
-const urls = paginas.map((pg) => `${site.url}/${pg.dir ? pg.dir + "/" : ""}`);
+/* --- robots.txt e sitemap.xml ------------------------------------------
+   Um sitemap só, com as páginas das duas línguas. Cada <url> declara as
+   suas alternativas, para o Google servir a versão certa a cada visitante. */
+const { site } = IDIOMAS[0].dados;
+
+const entradas = IDIOMAS.flatMap((L, i) =>
+  Object.keys(ROTAS[i]).map((chave) => ({
+    chave,
+    loc: `${site.url}/${ROTAS[i][chave] ? ROTAS[i][chave] + "/" : ""}`,
+  })),
+);
+
+const alternativasDe = (chave) =>
+  IDIOMAS.map(
+    (L, i) =>
+      `    <xhtml:link rel="alternate" hreflang="${L.textos.hreflang}" href="${site.url}/${ROTAS[i][chave] ? ROTAS[i][chave] + "/" : ""}"/>`,
+  ).join("\n");
+
 fs.writeFileSync(
   path.join(RAIZ, "sitemap.xml"),
   `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map((u) => `  <url><loc>${u}</loc></url>`).join("\n")}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${entradas
+  .map(
+    (e) => `  <url>
+    <loc>${e.loc}</loc>
+${alternativasDe(e.chave)}
+  </url>`,
+  )
+  .join("\n")}
 </urlset>
 `,
   "utf8",
@@ -1218,4 +1351,6 @@ fs.writeFileSync(
   "utf8",
 );
 
-console.log(`\n${n} páginas geradas, mais sitemap.xml e robots.txt.`);
+console.log(
+  `\n${todas.length} páginas geradas em ${IDIOMAS.length} idiomas, mais sitemap.xml e robots.txt.`,
+);
