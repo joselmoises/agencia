@@ -262,20 +262,21 @@ estão assinalados com o comentário `CORRIGIDO` em `data.js`:
    variante branca do logótipo (como a `logo-branco.png` do Interdata)
    ficaria melhor — basta pô-la em `assets/img/` e trocar a referência no
    `footer()` do `build.js`.
-4. **Imagens sem uso.** `hero-bg.jpeg` (469 KB), `cta-bg.jpg` (403 KB) e
-   `dot-pattern.png` (144 KB) deixaram de ser referenciadas quando o hero
-   passou a gradiente. São ~1 MB no repositório que já não é servido — apague
-   se não pensa voltar atrás.
-5. **Biografia do fundador.** Era lorem ipsum no original; ficou vazia.
-6. **Redes sociais.** Só há Instagram (`agencia360.mz`). Se houver Facebook
+4. **Biografia do fundador.** Era lorem ipsum no original; ficou vazia.
+5. **Redes sociais.** Só há Instagram (`agencia360.mz`). Se houver Facebook
    ou LinkedIn, acrescente em `data.js`.
-7. **Imagem Open Graph.** Está a usar o ícone da marca. Uma imagem 1200×630
+6. **Imagem Open Graph.** Está a usar o ícone da marca. Uma imagem 1200×630
    desenhada para o efeito fica melhor quando o site é partilhado.
-8. **Formulário.** É estático: abre o WhatsApp com a mensagem já escrita.
+7. **Formulário.** É estático: abre o WhatsApp com a mensagem já escrita.
    Para receber por e-mail, ligue a Formspree, Netlify Forms ou um script
    PHP próprio — ver `main.js`, função do `#form-contacto`.
-9. **Blog.** Decidir o que fazer aos 32 artigos, e não desligar o WordPress
+8. **Blog.** Decidir o que fazer aos 32 artigos, e não desligar o WordPress
    antes disso.
+
+Todas as imagens em `assets/img/` são servidas. Se acrescentar uma e depois
+mudar de ideias, confirme antes de a deixar lá: `hero-bg.jpeg`, `cta-bg.jpg`
+e `dot-pattern.png` ficaram órfãs quando o hero passou a gradiente, e foram
+apagadas — estão no histórico do git se precisar delas.
 
 ## Publicar
 
